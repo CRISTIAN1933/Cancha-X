@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#0d100c">
+    <title>Panel del complejo | CanchaX</title>
+    
+
+<link rel="manifest" href="/manifest-provedor.json">
+
+<meta name="theme-color" content="#14200b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CanchaX">
+
+<!-- Icono de la pestaña del navegador -->
+<link rel="icon" type="image/png" sizes="192x192" href="/192.png">
+
+<!-- Icono para dispositivos Apple -->
+<link rel="apple-touch-icon" sizes="192x192" href="/192.png">
+
+
+    <link rel="stylesheet" href="panel.css">
+    <link rel="stylesheet" href="visor-imagen.css">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+
+<body>
+    <header class="mobile-head"><a class="brand" href="index.html" aria-label="CanchaX inicio">
+    <img src="/512.png" alt="" class="brand-logo">
+    cancha<span class="brand-x">X</span>
+</a>
+<button class="btn small" id="mobileLogout">Salir ↗</button>
+</header>
+
+<div class="app">
+    <aside class="sidebar">
+        <a class="brand" href="index.html" aria-label="CanchaX inicio">
+            <img src="/512.png" alt="" class="brand-logo">
+            cancha<span class="brand-x">X</span>
+        </a>
+            <div class="role">Panel de propietario</div>
+            <nav class="nav" id="sideNav"><button class="active" data-view="overview"><span
+                        class="ico">▦</span>Resumen</button><button data-view="complexes"><span class="ico">⌂</span>Mis
+                    complejos</button><button data-view="courts"><span class="ico">⚽</span>Canchas y
+                    precios</button><button data-view="bookings"><span class="ico">▣</span>Reservas</button><button
+                    data-view="schedule"><span class="ico">◷</span>Horarios</button><button data-view="settings"><span
+                        class="ico">⚙</span>Configuración</button></nav>
+            <div class="sidebar-bottom">
+                <div class="user-mini">
+                    <div class="avatar" id="avatar">P</div>
+                    <div class="user-meta"><strong id="userName">Propietario</strong><small>Cuenta de complejo</small>
+                    </div><button class="icon-btn" id="logout" title="Cerrar sesión">↗</button>
+                </div>
+            </div>
+        </aside>
+        <main class="main">
+            <div class="topbar">
+                <div>
+                    <h1 id="pageTitle">Resumen del complejo</h1>
+                    <p id="pageSub">Todo lo que pasa en tus canchas, en un solo lugar.</p>
+                </div>
+                <div class="top-actions"><button class="btn" id="refreshBtn">↻ Actualizar</button><button
+                        class="btn primary" id="quickAdd">＋ Nuevo complejo</button></div>
+            </div>
+            <div id="globalMessage" class="message" role="status" aria-live="polite"></div>
+            <div id="realtimeStatus" class="message" role="status" aria-live="polite"></div>
+            <section id="view-overview">
+                <div class="grid stats owner-stats">
+                    <article class="stat-card">
+                        <div class="stat-top">Mis complejos <span class="stat-icon">⌂</span></div>
+                        <div class="stat-value" id="statComplexes">—</div>
+                        <div class="stat-foot">Instalaciones registradas</div>
+                        <button type="button" class="stat-details-button" data-stat-open="complexes" aria-haspopup="dialog" aria-label="Ver detalles de mis complejos"><span aria-hidden="true">ⓘ</span> Ver detalles</button>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top">Canchas activas <span class="stat-icon">⚽</span></div>
+                        <div class="stat-value" id="statCourts">—</div>
+                        <div class="stat-foot">Canchas marcadas como activas</div>
+                        <button type="button" class="stat-details-button" data-stat-open="courts" aria-haspopup="dialog" aria-label="Ver detalles de canchas activas"><span aria-hidden="true">ⓘ</span> Ver detalles</button>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top">Reservas próximas <span class="stat-icon">▣</span></div>
+                        <div class="stat-value" id="statBookings">—</div>
+                        <div class="stat-foot">Turnos no cancelados</div>
+                        <button type="button" class="stat-details-button" data-stat-open="bookings" aria-haspopup="dialog" aria-label="Ver detalles de reservas próximas"><span aria-hidden="true">ⓘ</span> Ver detalles</button>
+                    </article>
+                </div>
+                <div class="grid section-grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <h2>Próximas reservas</h2><button class="btn small" data-goto="bookings">Ver todas
+                                ↗</button>
+                        </div>
+                        <div id="overviewBookings" class="list">
+                            <div class="empty">Cargando reservas…</div>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <h2>Accesos rápidos</h2>
+                        </div>
+                        <div class="list">
+                            <div class="list-row">
+                                <div class="list-icon">⌂</div>
+                                <div class="list-content"><strong>Registrá un complejo</strong><small>Dirección,
+                                        contacto y descripción.</small></div><button class="btn small"
+                                    data-modal="complexModal">Crear</button>
+                            </div>
+                            <div class="list-row">
+                                <div class="list-icon">⚽</div>
+                                <div class="list-content"><strong>Agregá una cancha</strong><small>Tipo de fútbol,
+                                        precio y duración.</small></div><button class="btn small"
+                                    data-modal="courtModal">Crear</button>
+                            </div>
+                            <div class="list-row">
+                                <div class="list-icon">◷</div>
+                                <div class="list-content"><strong>Definí tus horarios</strong><small>Indicá cuándo se
+                                        puede reservar.</small></div><button class="btn small"
+                                    data-goto="schedule">Abrir</button>
+                            </div>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="notice">💡 Consejo: mantené actualizados los precios y horarios para evitar
+                            consultas y reservas fuera de disponibilidad.</div>
+                    </article>
+                </div>
+            </section>
+            <section id="view-complexes" class="hidden">
+                <article class="card map-card">
+                    <div class="card-head">
+                        <div>
+                            <h2>Mapa de mis complejos</h2>
+                            <p class="muted small-text">Cada marcador representa una instalación con coordenadas
+                                guardadas.</p>
+                        </div><button class="btn small" id="ownerMapRefresh">↻ Actualizar mapa</button>
+                    </div>
+                    <div id="ownerComplexMap" class="map-canvas" aria-label="Mapa de mis complejos"></div>
+                    <p class="map-help">Si un complejo no tiene ubicación guardada, editá sus datos y marcá el punto
+                        exacto en el mapa.</p>
+                </article>
+                <div class="toolbar"><input id="complexSearch"
+                        placeholder="Buscar complejo por nombre o ciudad…"><button class="btn primary"
+                        data-modal="complexModal">＋ Agregar complejo</button></div>
+                <div id="complexList" class="grid booking-grid">
+                    <div class="empty">Cargando complejos…</div>
+                </div>
+            </section>
+            <section id="view-courts" class="hidden">
+                <div class="toolbar"><select id="courtComplexFilter">
+                        <option value="">Todos mis complejos</option>
+                    </select><input id="courtSearch" placeholder="Buscar cancha…"><button class="btn primary"
+                        data-modal="courtModal">＋ Nueva cancha</button></div>
+                <div id="courtList" class="grid court-grid">
+                    <div class="empty">Cargando canchas…</div>
+                </div>
+            </section>
+            <section id="view-bookings" class="hidden">
+                <p class="muted small-text">Las reservas de todos los estados y sus mensajes y comprobantes se eliminan automáticamente a partir de 7 días después de finalizar el turno.</p>
+                <article class="card" style="margin-bottom:20px">
+                    <h2>Registrar reserva manual</h2>
+                    <p class="muted small-text">Para clientes sin cuenta. Se aplican los horarios y bloqueos de la cancha.</p>
+                    <div id="manualBookingMessage" class="message" role="status" aria-live="polite"></div>
+                    <form id="manualBookingForm" class="form-grid">
+                        <div class="field"><label for="manualCourt">Cancha</label><select id="manualCourt" required></select></div>
+                        <div class="field"><label for="manualDate">Fecha</label><input id="manualDate" type="date" required></div>
+                        <div class="field"><label for="manualTime">Horario disponible</label><select id="manualTime" required></select></div>
+                        <div class="field"><label for="manualName">Nombre del cliente</label><input id="manualName" maxlength="100" required></div>
+                        <div class="field"><label for="manualPhone">Celular (opcional)</label><input id="manualPhone" type="tel" maxlength="25"></div>
+                        <div class="form-actions"><button type="submit" class="btn primary">Registrar reserva</button></div>
+                    </form>
+                </article>
+                <article class="card booking-calendar" aria-labelledby="bookingCalendarTitle">
+                    <div class="booking-calendar-heading">
+                        <div>
+                            <h2 id="bookingCalendarTitle">Calendario de reservas</h2>
+                            <p class="muted small-text">Elegí un día para consultar sus reservas. Horarios de Argentina.</p>
+                        </div>
+                        <div class="booking-calendar-navigation">
+                            <button type="button" class="btn small" id="bookingCalendarPrev" aria-label="Mes anterior">‹</button>
+                            <strong id="bookingCalendarMonth" aria-live="polite"></strong>
+                            <button type="button" class="btn small" id="bookingCalendarNext" aria-label="Mes siguiente">›</button>
+                        </div>
+                    </div>
+                    <div class="booking-calendar-grid" id="bookingCalendarGrid" aria-label="Días del calendario"></div>
+                    <h3 id="bookingCalendarDayTitle">Reservas del día</h3>
+                    <div class="list" id="bookingCalendarDay"></div>
+                </article>
+                <div class="card">
+                    <div id="bookingJumpMessage" class="message" role="status" aria-live="polite"></div>
+                    <div class="toolbar"><input id="bookingSearch" placeholder="Buscar por cancha o complejo…"><select
+                            id="bookingStatus">
+                            <option value="">Todos los estados</option>
+                            <option value="pendiente">Pendientes</option>
+                            <option value="confirmada">Confirmadas</option>
+                            <option value="cancelada">Canceladas</option>
+                        </select></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha y hora</th>
+                                    <th>Cancha / complejo</th>
+                                    <th>Jugador</th>
+                                    <th>Importe</th>
+                                    <th>Estado</th>
+                                    <th>Pago</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingRows">
+                                <tr>
+                                    <td colspan="7" class="muted">Cargando reservas…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section id="view-schedule" class="hidden">
+                <article class="card">
+                    <h2>Horarios y bloqueos</h2>
+                    <p class="muted small-text">Zona horaria: Argentina (Buenos Aires). Los días sin horario están cerrados. La hora de cierre debe ser posterior a la de apertura; usá 24:00 para cerrar al final del día. No se admiten horarios que crucen la medianoche ni cambios que afecten reservas activas.</p>
+                    <div id="scheduleMessage" class="message" role="status" aria-live="polite"></div>
+                    <div class="field"><label for="scheduleComplex">Complejo</label><select id="scheduleComplex"></select></div>
+                    <div id="scheduleComplexes" class="list"></div>
+                    <div class="divider"></div>
+                    <h3>Bloquear disponibilidad</h3>
+                    <form id="blockForm" class="form-grid">
+                        <div class="field full"><label>Complejos a bloquear</label>
+                            <div id="blockComplexes" class="check-list"></div>
+                            <p class="map-help">Elegí uno o varios complejos y, para cada uno, marcá si bloqueás todo el complejo o solo algunas canchas.</p>
+                        </div>
+                        <div class="field full"><div id="blockCourtSelections" class="block-court-selections" aria-live="polite"></div></div>
+                        <div class="field"><label for="blockStart">Desde</label><input id="blockStart" type="datetime-local" required></div>
+                        <div class="field"><label for="blockEnd">Hasta</label><input id="blockEnd" type="datetime-local" required></div>
+                        <div class="field full"><label for="blockReason">Motivo</label><input id="blockReason" maxlength="200"></div>
+                        <div class="form-actions"><button class="btn primary">Agregar bloqueo</button></div>
+                    </form>
+                    <h3>Bloqueos registrados</h3>
+                    <p class="muted small-text">Se muestran los bloqueos de todos tus complejos, incluidos los finalizados.</p>
+                    <div id="blockList" class="list"></div>
+                </article>
+            </section>
+            <section id="view-settings" class="hidden">
+                <div class="grid section-grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <h2>Perfil de la cuenta</h2>
+                        </div>
+
+                        <form id="profileForm">
+                            <div class="field">
+                                <label for="profileName">Nombre y apellido</label>
+                                <input id="profileName" required maxlength="80" autocomplete="name">
+                            </div>
+
+                            <div class="field" style="margin-top:14px">
+                                <label for="profilePhone">Número de celular</label>
+                                <input id="profilePhone" type="tel" maxlength="25" placeholder="Ej. +54 9 261 123-4567"
+                                    autocomplete="tel">
+                            </div>
+
+                            <div class="field" style="margin-top:14px">
+                                <label for="profileEmail">Correo de acceso</label>
+                                <input id="profileEmail" type="email" disabled>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn primary">
+                                    Guardar perfil
+                                </button>
+                            </div>
+                        </form>
+
+                    </article>
+                    <article class="card">
+                        <div class="card-head"><h2>Datos para recibir pagos</h2></div>
+                        <p class="muted small-text">Se mostrarán a los jugadores que reserven tus canchas. Un comprobante marca la reserva como pagada; verificá la transferencia.</p>
+                        <div id="paymentSettingsMessage" class="message" role="status" aria-live="polite"></div>
+                        <form id="paymentSettingsForm">
+                            <div id="paymentAccounts"></div>
+                            <button type="button" class="btn small" id="addPaymentAccount">＋ Agregar alias, CBU o CVU</button>
+                            <div class="field"><label for="paymentLink">Enlace de Mercado Pago (opcional)</label>
+                                <input id="paymentLink" type="url" maxlength="500" placeholder="https://mpago.la/…"></div>
+                            <details><summary>ⓘ Cómo crear un enlace de pago</summary>
+                                <p class="muted small-text">Ingresá a Mercado Pago, abrí la sección «Link de pago» y creá un enlace con el importe deseado o sin importe si tu cuenta ofrece esa opción. Copialo y pegalo aquí.</p>
+                            </details>
+                            <p class="muted small-text">Podés usar un enlace con importe fijo o sin importe. CanchaX no verifica el pago automáticamente.</p>
+                            <div class="form-actions"><button type="submit" class="btn primary">Guardar datos de pago</button></div>
+                        </form>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <h2>Sesión y seguridad</h2>
+                        </div>
+                        <p class="muted small-text">La sesión está gestionada por Firebase Authentication. No compartas
+                            tus credenciales ni claves privadas.</p><button class="btn danger"
+                            id="settingsLogout">Cerrar sesión</button>
+                        <div class="divider"></div>
+                        <h3>Cambiar contraseña</h3>
+                        <p class="muted small-text">Ingresá tu contraseña actual para confirmar el cambio.</p>
+                        <p class="muted small-text">Si no la recordás, cerrá sesión y solicitá la recuperación desde iniciar sesión.</p>
+                        <div id="passwordChangeMessage" class="message" role="status" aria-live="polite"></div>
+                        <form id="passwordChangeForm">
+                            <div class="field"><label for="currentPassword">Contraseña actual</label>
+                                <input id="currentPassword" type="password" autocomplete="current-password" required></div>
+                            <div class="field" style="margin-top:14px"><label for="newPassword">Nueva contraseña</label>
+                                <input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+                            <div class="field" style="margin-top:14px"><label for="repeatNewPassword">Repetir nueva contraseña</label>
+                                <input id="repeatNewPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+                            <div class="form-actions"><button class="btn primary" type="submit">Cambiar contraseña</button></div>
+                        </form>
+                        <div class="divider"></div>
+                        <div class="notice">Los datos visibles en este panel se filtran por tu usuario mediante
+                            políticas de seguridad de la base de datos (RLS).</div>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+    <nav class="mobile-nav" id="mobileNav"><button class="active" data-view="overview"><span
+                class="ico">▦</span>Resumen</button><button data-view="complexes"><span
+                class="ico">⌂</span>Complejos</button><button data-view="courts"><span
+                class="ico">⚽</span>Canchas</button><button data-view="bookings"><span
+                class="ico">▣</span>Reservas</button><button data-view="schedule"><span class="ico">◷</span>Horarios</button><button data-view="settings"><span
+                class="ico">⚙</span>Perfil</button></nav>
+    <dialog class="modal-box stat-details-modal" id="statDetailsModal" aria-labelledby="statDetailsTitle">
+        <div class="modal-head">
+            <h2 id="statDetailsTitle"></h2>
+            <button type="button" class="icon-btn" id="statDetailsClose" aria-label="Cerrar detalles">✕</button>
+        </div>
+        <div id="statComplexDetails" class="stat-detail-content" hidden>Cargando…</div>
+        <div id="statCourtDetails" class="stat-detail-content" hidden>Cargando…</div>
+        <div id="statBookingDetails" class="stat-detail-content" hidden>Cargando…</div>
+    </dialog>
+    <div class="modal" id="complexModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2 id="complexModalTitle">Registrar complejo</h2><button class="icon-btn"
+                    data-close="complexModal">✕</button>
+            </div>
+            <div id="complexMessage" class="message"></div>
+            <form id="complexForm"><input type="hidden" id="complexId">
+                <div class="form-grid">
+                    <div class="field full"><label>Nombre del complejo *</label><input id="complexName" required
+                            maxlength="100" placeholder="Ej. Complejo Deportivo El Gol"></div>
+                    <div class="field"><label>Ciudad *</label><input id="complexCity" required maxlength="80"
+                            placeholder="Mendoza"></div>
+                    <div class="field"><label>Dirección *</label><input id="complexAddress" required maxlength="160"
+                            placeholder="Calle y número"></div>
+                    <div class="field full"><label>Ubicación exacta en el mapa *</label><input id="complexMapSearch"
+                            placeholder="Buscá una dirección o hacé clic en el mapa">
+                        <div class="map-actions"><button type="button" class="btn small" id="complexGeocode">Buscar
+                                dirección</button><button type="button" class="btn small" id="complexUseLocation">Usar
+                                mi ubicación</button><span class="muted small-text" id="complexCoordinates">Todavía no
+                                seleccionaste un punto.</span></div>
+                        <div id="complexPickerMap" class="map-canvas map-picker"
+                            aria-label="Elegir ubicación del complejo en el mapa"></div><input type="hidden"
+                            id="complexLatitude"><input type="hidden" id="complexLongitude">
+                        <p class="map-help">Hacé clic en el mapa para fijar el marcador. La latitud y longitud se
+                            guardan con el complejo.</p>
+                    </div>
+                    <div class="field"><label>Teléfono de contacto</label><input id="complexPhone" maxlength="40"
+                            placeholder="+54 9…"></div>
+                    <div class="field"><label>Estado</label><select id="complexActive">
+                            <option value="true">Activo / visible</option>
+                            <option value="false">Pausado</option>
+                        </select></div>
+                    <div class="field full"><label>Foto del complejo</label>
+                        <div class="image-field">
+                            <div class="image-preview" id="complexImagePreview"><span>Sin foto</span></div>
+                            <div class="image-actions">
+                                <label class="btn small">Elegir foto<input type="file" id="complexImageInput" accept="image/jpeg,image/png,image/webp" hidden></label>
+                                <button type="button" class="btn small danger" id="complexImageRemove" hidden>Quitar foto</button>
+                            </div>
+                            <p class="map-help">JPG, PNG o WebP. Se optimiza automáticamente y se publica al guardar.</p>
+                        </div>
+                    </div>
+                    <div class="field full"><label>Descripción</label><textarea id="complexDescription" maxlength="500"
+                            placeholder="Servicios, vestuarios, estacionamiento…"></textarea></div>
+                </div>
+                <div class="form-actions"><button type="button" class="btn"
+                        data-close="complexModal">Cancelar</button><button class="btn primary" id="saveComplex">Guardar
+                        complejo</button></div>
+            </form>
+        </div>
+    </div>
+    <div class="modal" id="courtModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2 id="courtModalTitle">Agregar cancha</h2><button class="icon-btn" data-close="courtModal">✕</button>
+            </div>
+            <div id="courtMessage" class="message"></div>
+            <form id="courtForm"><input type="hidden" id="courtId">
+                <div class="form-grid">
+                    <div class="field full"><label>Complejo *</label><select id="courtComplex" required></select></div>
+                    <div class="field"><label>Nombre de la cancha *</label><input id="courtName" required maxlength="80"
+                            placeholder="Cancha 1"></div>
+                    <div class="field"><label>Modalidad *</label><select id="courtType">
+                            <option>Fútbol 5</option>
+                            <option>Fútbol 7</option>
+                            <option>Fútbol 8</option>
+                            <option>Fútbol 11</option>
+                            <option>Futsal</option>
+                            <option>Indoor</option>
+                        </select></div>
+                    <div class="field"><label>Precio por turno (ARS) *</label><input id="courtPrice" type="number"
+                            min="0" step="500" required placeholder="25000"></div>
+                    <div class="field"><label>Duración del turno (minutos)</label><select id="courtDuration">
+                            <option value="30">30 minutos</option>
+                            <option value="60" selected>60 minutos</option>
+                            <option value="90">90 minutos</option>
+                            <option value="120">120 minutos</option>
+                        </select></div>
+                    <div class="field"><label>Superficie</label><select id="courtSurface">
+                            <option value="Césped sintético">Césped sintético</option>
+                            <option value="Césped natural">Césped natural</option>
+                            <option value="Parquet">Parquet</option>
+                            <option value="Cemento">Cemento</option>
+                            <option value="Otra">Otra</option>
+                        </select></div>
+                    <div class="field"><label>Estado</label><select id="courtActive">
+                            <option value="true">Activa / reservable</option>
+                            <option value="false">Pausada</option>
+                        </select></div>
+                    <div class="field full"><label>Foto de la cancha</label>
+                        <div class="image-field">
+                            <div class="image-preview" id="courtImagePreview"><span>Sin foto</span></div>
+                            <div class="image-actions">
+                                <label class="btn small">Elegir foto<input type="file" id="courtImageInput" accept="image/jpeg,image/png,image/webp" hidden></label>
+                                <button type="button" class="btn small danger" id="courtImageRemove" hidden>Quitar foto</button>
+                            </div>
+                            <p class="map-help">JPG, PNG o WebP. Se optimiza automáticamente y se publica al guardar.</p>
+                        </div>
+                    </div>
+                    <div class="field full"><label>Detalles</label><textarea id="courtDetails" maxlength="400"
+                            placeholder="Iluminación, techo, vestuarios…"></textarea></div>
+                </div>
+                <div class="form-actions"><button type="button" class="btn"
+                        data-close="courtModal">Cancelar</button><button class="btn primary">Guardar cancha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script type="module" src="propietario.js"></script>
+    <script type="module" src="mapa-propietario.js"></script>
+    
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw-provedor.js')
+            .then(registration => {
+                console.log(
+                    '[CanchaX PWA] Service Worker registrado:',
+                    registration.scope
+                );
+            })
+            .catch(error => {
+                console.error(
+                    '[CanchaX PWA] Error al registrar:',
+                    error
+                );
+            });
+    });
+}
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Restablecer contraseña | CanchaX</title>
+    <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+    <main class="main" style="max-width:520px;margin:8vh auto">
+        <article class="card">
+            <h1>Restablecer contraseña</h1>
+            <p class="muted">Abrí esta página desde el enlace recibido por correo.</p>
+            <p id="account" class="muted"></p>
+            <div id="message" class="message show" role="status" aria-live="polite">Comprobando el enlace…</div>
+            <form id="form" hidden>
+                <div class="field"><label for="password">Nueva contraseña</label>
+                    <input id="password" type="password" minlength="8" autocomplete="new-password" required></div>
+                <div class="field" style="margin-top:14px"><label for="confirm">Repetir contraseña</label>
+                    <input id="confirm" type="password" minlength="8" autocomplete="new-password" required></div>
+                <div class="form-actions"><button class="btn primary" type="submit">Guardar contraseña</button></div>
+            </form>
+            <a href="iniciar-sesion.html">Volver a iniciar sesión</a>
+        </article>
+    </main>
+    <script type="module">
+        import { obtenerCodigoDeAccion } from './auth-enlace.js';
+        import { firebaseAuth, verifyPasswordResetCode, confirmPasswordReset } from './firebase-config.js';
+        const form = document.querySelector('#form');
+        const message = document.querySelector('#message');
+        let recoveryCode;
+        function show(text, type = 'error') {
+            message.textContent = text;
+            message.className = `message show ${type}`;
+        }
+        try {
+            recoveryCode = obtenerCodigoDeAccion('resetPassword');
+            const email = await verifyPasswordResetCode(firebaseAuth, recoveryCode);
+            history.replaceState(null, '', location.pathname);
+            document.querySelector('#account').textContent = `Cuenta: ${email}`;
+            form.hidden = false;
+            show('Ingresá tu nueva contraseña.', 'success');
+        } catch (error) {
+            if (['auth/expired-action-code', 'auth/invalid-action-code', 'auth/user-disabled', 'auth/user-not-found'].includes(error.code)) {
+                show('El enlace venció, ya fue usado o no es válido. Solicitá otro desde iniciar sesión.');
+            } else {
+                show(error.message || 'No se pudo comprobar el enlace de recuperación. Intentá nuevamente.');
+            }
+        }
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const password = document.querySelector('#password').value;
+            if (password.length < 8) {
+                show('La nueva contraseña debe tener al menos 8 caracteres.');
+                return;
+            }
+            if (password !== document.querySelector('#confirm').value) {
+                show('Las contraseñas no coinciden.');
+                return;
+            }
+            const button = form.querySelector('button');
+            button.disabled = true;
+            try {
+                await confirmPasswordReset(firebaseAuth, recoveryCode, password);
+                form.reset();
+                form.hidden = true;
+                show('Contraseña actualizada. Iniciá sesión con la nueva contraseña; si todavía no confirmaste tu correo, deberás confirmarlo.', 'success');
+            } catch (error) {
+                if (['auth/expired-action-code', 'auth/invalid-action-code', 'auth/user-disabled', 'auth/user-not-found'].includes(error.code)) {
+                    form.hidden = true;
+                    form.reset();
+                    show('El enlace venció, ya fue usado o no es válido. Solicitá otro desde iniciar sesión.');
+                } else if (['auth/weak-password', 'auth/password-does-not-meet-requirements'].includes(error.code)) {
+                    show('La nueva contraseña no cumple los requisitos de seguridad de Firebase.');
+                } else {
+                    show(error.message || 'No se pudo actualizar la contraseña.');
+                }
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

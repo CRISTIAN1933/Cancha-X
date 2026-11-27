@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#0d100c">
+    <title>Encontrá tu cancha | CanchaX</title>
+    
+<link rel="manifest" href="/manifest-usuario.json">
+<meta name="theme-color" content="#14200b">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CanchaX">
+<!-- Icono de la pestaña del navegador -->
+<link rel="icon" type="image/png" sizes="192x192" href="/192.png">
+
+<!-- Icono para dispositivos Apple -->
+<link rel="apple-touch-icon" sizes="192x192" href="/192.png">
+
+    <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+    <link rel="stylesheet" href="panel.css">
+    <link rel="stylesheet" href="visor-imagen.css">
+</head>
+
+<body>
+    <header class="mobile-head"><a class="brand" href="index.html" aria-label="CanchaX inicio">
+    <img src="/512.png" alt="" class="brand-logo">
+    cancha<span class="brand-x">X</span>
+</a>
+<button class="btn small" id="mobileLogout">Salir ↗</button>
+</header>
+
+<div class="app">
+    <aside class="sidebar">
+        <a class="brand" href="index.html" aria-label="CanchaX inicio">
+            <img src="/512.png" alt="" class="brand-logo">
+            cancha<span class="brand-x">X</span>
+        </a>
+            <div class="role">Tu espacio de juego</div>
+            <nav class="nav" id="sideNav"><button class="active" data-view="explore"><span class="ico">⌕</span>Encontrar
+                    canchas</button><button data-view="mybookings"><span class="ico">▣</span>Mis
+                    reservas</button><button data-view="team"><span class="ico">♟</span>Mi equipo</button><button
+                    data-view="profile"><span class="ico">⚙</span>Mi perfil</button></nav>
+            <div class="sidebar-bottom">
+                <div class="user-mini">
+                    <div class="avatar" id="avatar">J</div>
+                    <div class="user-meta"><strong id="userName">Jugador</strong><small>Cuenta de jugador</small></div>
+                    <button class="icon-btn" id="logout" title="Cerrar sesión">↗</button>
+                </div>
+            </div>
+        </aside>
+        <main class="main">
+            <div class="topbar">
+                <div>
+                    <h1 id="pageTitle">Encontrá tu próxima cancha</h1>
+                    <p id="pageSub">Elegí dónde jugar. El próximo partido está más cerca.</p>
+                </div>
+                <div class="top-actions"><button class="btn" id="refreshBtn">↻ Actualizar</button><button
+                        class="btn primary" data-view="mybookings">Mis reservas ↗</button></div>
+            </div>
+            <div id="globalMessage" class="message" role="status" aria-live="polite"></div>
+            <div id="realtimeStatus" class="message" role="status" aria-live="polite"></div>
+            <section id="view-explore">
+                <div class="card" style="margin-bottom:18px">
+                    <div class="card-head">
+                        <div>
+                            <h2>Buscá tu cancha ideal</h2>
+                            <p class="muted small-text" style="margin:6px 0 0">Filtrá por ciudad, modalidad y fecha. Los horarios se muestran en hora de Buenos Aires.</p>
+                        </div><span class="pill">CANCHAX / PLAY</span>
+                    </div>
+                    <div class="toolbar" style="margin:0"><input id="searchInput"
+                            placeholder="Complejo, ciudad o dirección…"><select id="typeFilter">
+                            <option value="">Todas las modalidades</option>
+                            <option>Fútbol 5</option>
+                            <option>Fútbol 7</option>
+                            <option>Fútbol 8</option>
+                            <option>Fútbol 11</option>
+                            <option>Futsal</option>
+                            <option>Indoor</option>
+                        </select><input id="dateFilter" type="date" aria-label="Fecha deseada"></div>
+                </div>
+                <div class="map-card card" style="margin:0 0 18px">
+                    <div class="card-head">
+                        <div>
+                            <h2>Mapa de complejos y canchas</h2>
+                            <p class="muted small-text">Explorá los marcadores y filtrá las instalaciones publicadas.
+                            </p>
+                        </div><button class="btn small" id="playerMapRefresh">↻ Actualizar mapa</button>
+                    </div>
+                    <div id="playerMap" class="map-canvas" aria-label="Mapa de complejos deportivos"></div>
+                    <p class="map-help">Los marcadores muestran complejos con ubicación guardada. Tocá uno para ver sus
+                        canchas y precios.</p>
+                </div>
+                <div class="grid stats">
+                    <article class="stat-card">
+                        <div class="stat-top">Complejos publicados <span class="stat-icon">⌂</span></div>
+                        <div class="stat-value" id="statComplexes">—</div>
+                        <div class="stat-foot">Para encontrar tu próximo partido</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top">Canchas con turnos <span class="stat-icon">⚽</span></div>
+                        <div class="stat-value" id="statCourts">—</div>
+                        <div class="stat-foot">Con horarios disponibles para la fecha elegida</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top">Tus reservas <span class="stat-icon">▣</span></div>
+                        <div class="stat-value" id="statBookings">—</div>
+                        <div class="stat-foot">Turnos activos</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top">Tu equipo <span class="stat-icon">♟</span></div>
+                        <div class="stat-value" id="statTeams">—</div>
+                        <div class="stat-foot">Equipos que administrás</div>
+                    </article>
+                </div>
+                <div id="courtResults" class="grid booking-grid">
+                    <div class="empty">Cargando canchas disponibles…</div>
+                </div>
+            </section>
+            <section id="view-mybookings" class="hidden">
+                <div class="card">
+                    <div class="card-head">
+                        <h2>Mis reservas</h2><span class="pill">TUS TURNOS</span>
+                    </div>
+                    <p class="muted small-text">Las reservas y sus mensajes y comprobantes se eliminan automáticamente a partir de 7 días después de finalizar el turno.</p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha y hora</th>
+                                    <th>Cancha / complejo</th>
+                                    <th>Ubicación</th>
+                                    <th>Precio</th>
+                                    <th>Estado</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myBookingRows">
+                                <tr>
+                                    <td colspan="6" class="muted">Cargando reservas…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <section id="view-team" class="hidden">
+                <div class="grid section-grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <div>
+                                <h2>Tu equipo</h2>
+                                <p class="muted small-text" style="margin:6px 0 0">Guardá el nombre y los datos de tu
+                                    grupo.</p>
+                            </div><button class="btn primary" id="newTeam">＋ Crear equipo</button>
+                        </div>
+                        <div id="teamList" class="list"></div>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <h2>Ficha del equipo</h2>
+                        </div>
+                        <div id="teamDetail" class="empty"><b>Elegí un equipo</b>Seleccioná uno para ver sus datos.
+                        </div>
+                    </article>
+                </div>
+            </section>
+            <section id="view-profile" class="hidden">
+                <div class="grid section-grid">
+                    <article class="card">
+                        <div class="card-head">
+                            <h2>Tu perfil</h2>
+                        </div>
+                        <form id="profileForm">
+ <div class="field">
+    <label for="profileName">Nombre y apellido</label>
+    <input
+        id="profileName"
+        maxlength="80"
+        autocomplete="name"
+        required
+    >
+</div>
+
+<div class="field" style="margin-top:14px">
+    <label for="profilePhone">Número de celular</label>
+    <input
+        id="profilePhone"
+        type="tel"
+        maxlength="25"
+        placeholder="Ej. +54 9 261 123-4567"
+        autocomplete="tel"
+    >
+</div>
+
+<div class="field" style="margin-top:14px">
+    <label for="profileEmail">Correo electrónico</label>
+    <input id="profileEmail" type="email" disabled>
+</div>
+                            <div class="form-actions"><button class="btn primary">Guardar cambios</button></div>
+                        </form>
+                    </article>
+                    <article class="card">
+                        <div class="card-head">
+                            <h2>Tu cuenta, segura</h2>
+                        </div>
+                        <p class="muted small-text">Tus reservas y los datos de tu equipo están asociados a tu usuario.
+                            Cerrá sesión si usás un dispositivo compartido.</p><button class="btn danger"
+                            id="settingsLogout">Cerrar sesión</button>
+                        <div class="divider"></div>
+                        <h3>Cambiar contraseña</h3>
+                        <p class="muted small-text">Ingresá tu contraseña actual para confirmar el cambio.</p>
+                        <p class="muted small-text">Si no la recordás, cerrá sesión y solicitá la recuperación desde iniciar sesión.</p>
+                        <div id="passwordChangeMessage" class="message" role="status" aria-live="polite"></div>
+                        <form id="passwordChangeForm">
+                            <div class="field"><label for="currentPassword">Contraseña actual</label>
+                                <input id="currentPassword" type="password" autocomplete="current-password" required></div>
+                            <div class="field" style="margin-top:14px"><label for="newPassword">Nueva contraseña</label>
+                                <input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+                            <div class="field" style="margin-top:14px"><label for="repeatNewPassword">Repetir nueva contraseña</label>
+                                <input id="repeatNewPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+                            <div class="form-actions"><button class="btn primary" type="submit">Cambiar contraseña</button></div>
+                        </form>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+    <nav class="mobile-nav" id="mobileNav"><button class="active" data-view="explore"><span
+                class="ico">⌕</span>Explorar</button><button data-view="mybookings"><span
+                class="ico">▣</span>Reservas</button><button data-view="team"><span
+                class="ico">♟</span>Equipo</button><button data-view="profile"><span class="ico">⚙</span>Perfil</button>
+    </nav>
+    <div class="modal" id="bookingModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2>Reservar cancha</h2><button class="icon-btn" data-close="bookingModal">✕</button>
+            </div>
+            <div id="bookingMessage" class="message"></div>
+            <div id="bookingInfo" class="notice" style="margin-bottom:16px">Elegí fecha y hora para continuar.</div>
+            <form id="bookingForm"><input type="hidden" id="bookingCourtId">
+                <div class="form-grid">
+                    <div class="field"><label>Fecha *</label><input type="date" id="bookingDate" required></div>
+                    <div class="field"><label>Hora de inicio *</label><select id="bookingTime" required>
+                            <option value="">Elegí horario</option>
+                        </select></div>
+                    <div class="field full"><label>Equipo (opcional)</label><select id="bookingTeam">
+                            <option value="">Sin equipo asignado</option>
+                        </select></div>
+                    <div class="field full"><label>Nota para el complejo (opcional)</label><textarea id="bookingNote"
+                            maxlength="300" placeholder="Ej. Consultar por pecheras o iluminación"></textarea></div>
+                    <div class="field full"><label for="bookingPaymentChoice">¿Querés pagar ahora o después?</label>
+                        <select id="bookingPaymentChoice"><option value="later">Pagar después</option><option value="now">Pagar ahora</option></select>
+                    </div>
+                </div>
+                <p class="muted small-text">La reserva queda pendiente de confirmación del complejo. La disponibilidad
+                    se valida en la base de datos.</p>
+                <div class="form-actions"><button type="button" class="btn"
+                        data-close="bookingModal">Cancelar</button><button class="btn primary">Solicitar reserva
+                        ↗</button></div>
+            </form>
+        </div>
+    </div>
+    <div class="modal" id="teamModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2 id="teamModalTitle">Crear equipo</h2><button class="icon-btn" data-close="teamModal">✕</button>
+            </div>
+            <div id="teamMessage" class="message"></div>
+            <form id="teamForm"><input type="hidden" id="teamId">
+                <div class="form-grid">
+                    <div class="field full"><label>Nombre del equipo *</label><input id="teamNameInput" required
+                            maxlength="80" placeholder="Ej. Los del Miércoles"></div>
+                    <div class="field"><label>Modalidad habitual</label><select id="teamCategory">
+                            <option>Fútbol 5</option>
+                            <option>Fútbol 7</option>
+                            <option>Fútbol 8</option>
+                            <option>Fútbol 11</option>
+                            <option>Futsal</option>
+                            <option>Indoor</option>
+                        </select></div>
+                    <div class="field"><label>Color de camiseta</label><input id="teamColor" maxlength="40"
+                            placeholder="Negro y verde"></div>
+                    <div class="field full"><label>Integrantes (uno por línea)</label><textarea id="teamMembers"
+                            maxlength="1500" placeholder="Juan\nPedro\nMartín"></textarea></div>
+                    <div class="field full"><label>Descripción / notas</label><textarea id="teamNotes" maxlength="500"
+                            placeholder="Días habituales, nivel, contacto…"></textarea></div>
+                </div>
+                <div class="form-actions"><button type="button" class="btn"
+                        data-close="teamModal">Cancelar</button><button class="btn primary">Guardar equipo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script type="module" src="jugador.js"></script>
+<script type="module" src="mapa-jugador.js"></script>
+
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw-usuario.js')
+            .then(registration => {
+                console.log(
+                    '[CanchaX PWA] Service Worker registrado:',
+                    registration.scope
+                );
+            })
+            .catch(error => {
+                console.error(
+                    '[CanchaX PWA] Error al registrar:',
+                    error
+                );
+            });
+    });
+}
+</script>
+
+</body>
+
+</html>

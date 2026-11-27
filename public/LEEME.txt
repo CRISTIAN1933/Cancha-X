@@ -1,0 +1,135 @@
+CANCHAX — FIREBASE AUTH Y SUPABASE
+=================================
+
+INSTALACIÓN
+1. En Firebase Authentication habilitá correo/contraseña y agregá los dominios del
+   sitio a los dominios autorizados.
+2. En Supabase Authentication > Third-Party Auth agregá Firebase con project ID
+   cancha-x. La aplicación envía el ID token de Firebase a Supabase, que debe
+   validar su firma y su proyecto antes de consultar la base.
+3. En el SQL Editor de Supabase ejecutá canchax-unificado-supabase.sql. Incluye el
+   esquema, Firebase, horarios y conversaciones en una sola transacción. Sirve para
+   una base nueva o una base compatible de CanchaX con identidades Firebase; en esta
+   última conserva los datos. Respaldá la base antes de ejecutarlo.
+   No vincula usuarios anteriores de Supabase Auth: se cancela si encuentra datos de
+   CanchaX asociados a identidades UUID. No uses base-completa-supabase.sql, que es
+   un instalador legado para Supabase Auth.
+   Si ya tenés la base actualizada, ejecutá migracion-correo-confirmado-supabase.sql
+   para exigir el correo confirmado sin borrar los perfiles existentes.
+4. Publicá todos los archivos de public y servilos mediante un servidor web.
+   Verificá la URL y la clave publishable en supabase-config.js. Nunca uses service_role
+   en el navegador.
+5. Desplegá también el Worker de cloudflare-worker para que exija correo confirmado
+   en las operaciones de archivos. El propietario debe configurar sus horarios.
+
+FUNCIONAMIENTO
+- Firebase gestiona cuentas, correo, contraseña y UID. Supabase recibe el ID token;
+  las políticas comprueban issuer, audience y UID del proyecto Firebase. Los tokens
+  sin claim role usan el rol anon de PostgreSQL, protegido por RLS; la clave pública
+  por sí sola no concede acceso a los datos privados. Para Realtime, Supabase requiere
+  el claim Firebase role=authenticated y un token vigente. Si falta, la aplicación
+  consulta reservas y mensajes cada 10 segundos; revisa periódicamente el token.
+  Asignar el claim requiere Firebase Admin en un entorno confiable, nunca en el navegador.
+- Firebase envía un enlace de confirmación al registrarse. Antes de ingresar es
+  obligatorio abrirlo; si no llega, se puede solicitar otro desde iniciar sesión
+  con el mismo correo y contraseña. Los usuarios existentes sin confirmar también
+  deben hacerlo. Tras confirmar, hay que volver a iniciar sesión.
+- Para tratar una sola vez las cuentas que ya existían al 26/11/2026, existe
+  functions/scripts/verify-existing-users-once.js. Primero ejecutá
+  `npm run verify-existing-users:dry-run` desde functions; revisá los totales y,
+  solo si aceptás que se marcarán como verificados incluso correos nunca confirmados,
+  ejecutá `npm run verify-existing-users:apply`. Requiere credenciales administrativas
+  de Firebase Admin y afecta solo cuentas con correo creadas antes del corte fijo;
+  no se ejecuta al desplegar y no afecta a usuarios nuevos. No guardes claves en el
+  repositorio. La simulación y la aplicación no se ejecutaron desde este entorno.
+- Para recuperar la contraseña, escribí el correo en iniciar sesión y elegí
+  «¿Te la olvidaste?». Firebase envía el enlace y lo procesa con su página
+  predeterminada. Si querés usar la página de CanchaX, publicá el sitio y configurá
+  en Firebase Authentication > Plantillas > Restablecimiento de contraseña la URL
+  personalizada https://cancha-x.web.app/restablecer-contrasena.html como URL de acción.
+  La URL de continuación no reemplaza la URL de acción de la plantilla.
+  Desde el perfil de jugador o propietario podés cambiar la contraseña introduciendo
+  la actual; Firebase verifica la identidad antes de actualizarla. No se guarda en
+  Supabase. Tras recuperarla, sigue siendo obligatorio confirmar el correo.
+- El perfil inicial se guarda antes de confirmar para conservar nombre y tipo de
+  cuenta, pero RLS impide leerlo o editarlo y bloquea los demás datos privados hasta
+  que el ID token tenga email_verified=true. Las vistas del catálogo siguen públicas.
+  La función account_type y el Worker también exigen la confirmación. El control
+  completo solo rige después de aplicar el SQL y desplegar el Worker y el sitio.
+- Supabase almacena el perfil de la aplicación (nombre, teléfono y tipo de cuenta).
+  Si Firebase ya creó la cuenta pero falló el perfil, repetí el registro con el mismo
+  correo y contraseña. Un perfil existente conserva su tipo de cuenta.
+- Jugadores pueden reservar y administrar equipos propios. Propietarios administran
+  complejos, canchas y horarios. Elegir propietario no verifica la titularidad.
+- El horario es por complejo y día, en America/Argentina/Buenos_Aires; se admite un
+  intervalo por día, sin cruces de medianoche. Para excepciones usá bloqueos.
+- El panel del jugador muestra las canchas publicadas aunque no tengan turnos para la
+  fecha elegida. El contador de canchas con turnos solo incluye las que tienen horarios
+  libres; el propietario debe configurar el horario del complejo para ofrecer reservas.
+- La base valida disponibilidad y solapamientos, y guarda una copia del nombre,
+  correo y teléfono al solicitar una reserva. El catálogo público muestra solo datos
+  de complejos y canchas activos.
+- El propietario puede marcar manualmente como pagada o no pagada una reserva sin
+  comprobante. Al adjuntar uno, la reserva se marca pagada automáticamente y ya no
+  admite cambios manuales de pago. CanchaX no verifica que la transferencia exista.
+  Las reservas nuevas empiezan como no pagadas. Para una
+  base Firebase existente, ejecutá migracion-estado-pago-supabase.sql antes de
+  publicar esta versión. El SQL unificado también incluye el cambio.
+- Pagos informados y reservas manuales: ejecutá migracion-pagos-reservas-manuales-supabase.sql
+  sobre una base actualizada (también incluida en el SQL unificado), desplegá el
+  Worker de cloudflare-worker y después Firebase Hosting. El propietario configura
+  varias opciones de alias/CBU/CVU con su titular y un enlace opcional de Mercado Pago.
+  En una base actualizada ejecutá también migracion-opciones-transferencia-supabase.sql
+  (incluida en el SQL unificado); conserva la opción guardada anteriormente.
+  El jugador puede copiar el dato y adjuntar
+  un comprobante, que marca la reserva como pagada. El propietario debe verificar
+  la transferencia, ya que el comprobante no demuestra automáticamente el cobro.
+  Los comprobantes se guardan en el bucket público elegido: quien obtenga la URL
+  puede verlos. No se debe considerar este almacenamiento privado.
+  Las reservas manuales requieren nombre, admiten teléfono opcional y usan los turnos
+  disponibles; no corresponden a una cuenta de jugador ni tienen conversación.
+- Fotos de complejos y canchas: el propietario las sube, reemplaza o elimina al editar
+  cada complejo o cancha. Los archivos se guardan en Cloudflare R2 mediante el Worker
+  de cloudflare-worker/ (ver su LEEME.md) y sus datos en la tabla catalog_images de
+  Supabase (migracion-imagenes-supabase.sql, incluida en el SQL unificado). Hay que
+  configurar IMAGE_API_URL en imagenes.js. Nunca pongas claves de R2 en el código.
+  Para mostrar las fotos del catálogo en la página principal sin iniciar sesión,
+  ejecutá también migracion-imagenes-publicas-supabase.sql (incluida en el SQL
+  unificado). El catálogo público solo muestra imágenes de instalaciones activas.
+- Horarios: un único botón guarda todos los días. En bloqueos, seleccioná uno o varios
+  complejos y, para cada uno, elegí todo el complejo o canchas específicas. La nueva
+  función `create_availability_blocks_by_court` guarda la selección de forma atómica.
+  En una base existente ejecutá `migracion-bloqueos-por-cancha-supabase.sql`; el SQL
+  unificado también incluye la función. Debajo del formulario se listan los bloqueos
+  de todos los complejos, con opción de eliminarlos.
+- Cada reserva permite conversar al jugador y al propietario, incluso si está cancelada.
+  La nota original se conserva y se muestra al abrir la conversación. Los mensajes se
+  actualizan mientras está abierta; el propietario puede ver únicamente el equipo
+  asociado a una de sus reservas. Reservas y mensajes usan Supabase Realtime, con
+  consulta de respaldo cada 10 segundos. Ejecutá migracion-tiempo-real-supabase.sql
+  para habilitar ambas tablas (también está en el SQL unificado). Con el panel abierto
+  se avisa al propietario de nuevas reservas y al jugador al crear la suya. Ambos
+  reciben avisos de mensajes nuevos de la otra persona: al seleccionar un aviso se
+  abre la lista y se resalta la reserva correspondiente. Para ver el mensaje,
+  abrí el detalle de esa reserva. No son notificaciones push ni un historial de
+  avisos: no se reciben con la página cerrada y no se anuncian mensajes anteriores
+  al inicio del panel. Si hay una ventana abierta, cerrala antes de usar el aviso.
+- Los datos de Firebase y Supabase no se borran automáticamente al borrar el usuario
+  en Firebase. La eliminación de cuentas requiere un proceso administrativo.
+- Limpieza automática: todas las reservas, incluidas las antiguas y canceladas,
+  vencen 7 días (168 horas) después de su fin. Una tarea del Worker se ejecuta cada 15
+  minutos, elimina las reservas y mensajes, y borra comprobantes de R2 con una
+  cola de reintentos. No afecta equipos, cuentas, complejos ni fotos del catálogo.
+  Es irreversible: respaldá datos y evaluá obligaciones de conservación antes
+  de habilitarla. Requiere ejecutar migracion-limpieza-reservas-supabase.sql,
+  configurar el secreto SUPABASE_SERVICE_ROLE_KEY en Cloudflare y desplegar el
+  Worker con su Cron. El SQL por sí solo no ejecuta la limpieza. Ver instrucciones,
+  alcance y límites en cloudflare-worker/LEEME.md.
+
+LÍMITES
+- No se procesan pagos ni reembolsos ni se verifica automáticamente Mercado Pago;
+  el estado de pago es una marca manual o automática al adjuntar un comprobante.
+  No hay notificaciones push.
+- Probá la migración, RLS, recuperación de contraseña y recorridos completos en un
+  entorno de prueba antes de producción. Revisá cualquier política adicional o
+  función SECURITY DEFINER que hayas agregado antes de conceder acceso al rol anon.

@@ -1,0 +1,902 @@
+﻿<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#10130d">
+    <title>Iniciar sesión | CanchaX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Icono de la pestaña del navegador -->
+<link rel="icon" type="image/png" sizes="192x192" href="/192.png">
+
+<!-- Icono para dispositivos Apple -->
+<link rel="apple-touch-icon" sizes="192x192" href="/192.png">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d100c;
+            --panel: #151a13;
+            --line: #2b3325;
+            --muted: #a1aa98;
+            --lime: #c7ff43;
+            --white: #f5f7ef
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 12% 18%, #25341a 0, transparent 35%), radial-gradient(ellipse at 95% 90%, #1d2917 0, transparent 35%), var(--bg);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            flex-direction: column
+        }
+
+        .top {
+            height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 clamp(20px, 6vw, 90px);
+            border-bottom: 1px solid #ffffff0c
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--white);
+            font-family: 'Space Grotesk';
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -1px
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--lime);
+            display: grid;
+            place-items: center;
+            color: #12160d;
+            font-size: 20px;
+            box-shadow: 0 0 28px #c7ff4330
+        }
+
+        .top-right {
+            font-size: 14px;
+            color: var(--muted)
+        }
+
+        a {
+            color: var(--lime);
+            text-decoration: none;
+            font-weight: 700
+        }
+
+        .top-right a {
+            margin-left: 8px
+        }
+
+        .layout {
+            width: min(1120px, 100%);
+            margin: auto;
+            padding: 46px 24px 56px;
+            display: grid;
+            grid-template-columns: 1fr .9fr;
+            gap: clamp(35px, 7vw, 100px);
+            align-items: center;
+            flex: 1
+        }
+
+        .pitch {
+            position: relative;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--lime);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            background: var(--lime);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--lime)
+        }
+
+        /* Campo de contraseña con botón para mostrar u ocultar */
+        .password-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-input-wrapper input {
+            padding-right: 50px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #a1aa98;
+            cursor: pointer;
+            transition: color .2s, background .2s;
+        }
+
+        .toggle-password:hover {
+            color: var(--lime);
+            background: #c7ff4312;
+        }
+
+        .toggle-password:focus-visible {
+            outline: 2px solid var(--lime);
+            outline-offset: 2px;
+        }
+
+        .toggle-password svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk';
+            font-size: clamp(42px, 5.2vw, 68px);
+            line-height: .99;
+            letter-spacing: -3px;
+            margin: 22px 0 20px;
+            max-width: 580px
+        }
+
+        h1 span {
+            color: var(--lime)
+        }
+
+        .pitch p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--muted);
+            max-width: 420px
+        }
+
+        .field-art {
+            position: relative;
+            margin-top: 34px;
+            height: 150px;
+            max-width: 480px;
+            border: 1px solid #c7ff4330;
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #c7ff430b, #c7ff4303)
+        }
+
+        .field-art:before {
+            content: '';
+            position: absolute;
+            inset: 15px;
+            border: 1px solid #c7ff4350;
+            border-radius: 10px
+        }
+
+        .field-art:after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 15px;
+            bottom: 15px;
+            border-left: 1px solid #c7ff4350
+        }
+
+        .center-circle {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 65px;
+            height: 65px;
+            border: 1px solid #c7ff4350;
+            border-radius: 50%;
+            transform: translate(-50%, -50%)
+        }
+
+        .field-glow {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            background: #c7ff4315;
+            filter: blur(45px);
+            left: 35%;
+            top: 0
+        }
+
+        .stat {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: #c7ff431a;
+            border: 1px solid #c7ff4345;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: var(--lime);
+            font-size: 20px
+        }
+
+        .stat strong {
+            display: block;
+            font-family: 'Space Grotesk';
+            font-size: 15px
+        }
+
+        .stat small {
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .card {
+            background: linear-gradient(145deg, #1a2017f5, #11150ff5);
+            border: 1px solid #ffffff13;
+            border-radius: 24px;
+            padding: clamp(25px, 3.5vw, 40px);
+            box-shadow: 0 28px 90px #0005
+        }
+
+        .card-head {
+            margin-bottom: 27px
+        }
+
+        .card-head .eyebrow {
+            font-size: 10px
+        }
+
+        h2 {
+            font-family: 'Space Grotesk';
+            font-size: 30px;
+            letter-spacing: -1px;
+            margin: 13px 0 8px
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 18px
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #dce2d5
+        }
+
+        .field input {
+            width: 100%;
+            height: 50px;
+            border: 1px solid #343d2e;
+            border-radius: 11px;
+            background: #0e120c;
+            color: var(--white);
+            padding: 0 14px;
+            font: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: .2s
+        }
+
+        .field input:focus {
+            border-color: var(--lime);
+            box-shadow: 0 0 0 3px #c7ff4312
+        }
+
+        .field input::placeholder {
+            color: #697262
+        }
+
+        .password-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .password-row a {
+            font-size: 11px
+        }
+
+        .primary {
+            width: 100%;
+            height: 51px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--lime);
+            color: #14190d;
+            font: 700 14px 'DM Sans';
+            cursor: pointer;
+            transition: transform .18s, background .18s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 7px
+        }
+
+        .primary:hover {
+            background: #d5ff73;
+            transform: translateY(-1px)
+        }
+
+        .primary:disabled {
+            opacity: .65;
+            cursor: wait;
+            transform: none
+        }
+
+        .message {
+            display: none;
+            border-radius: 10px;
+            padding: 12px 13px;
+            margin: 0 0 16px;
+            font-size: 13px;
+            line-height: 1.5
+        }
+
+        .message.show {
+            display: block
+        }
+
+        .message.error {
+            background: #ff777714;
+            border: 1px solid #ff77774d;
+            color: #ffaaaa
+        }
+
+        .message.success {
+            background: #c7ff4312;
+            border: 1px solid #c7ff434d;
+            color: #d9ffa0
+        }
+
+        .resend-verification {
+            margin-top: 16px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--lime);
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer
+        }
+        .resend-verification[hidden] { display: none }
+        .resend-verification:disabled { opacity: .65; cursor: wait }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #697262;
+            font-size: 11px;
+            margin: 23px 0
+        }
+
+        .divider:before,
+        .divider:after {
+            content: '';
+            height: 1px;
+            background: #ffffff12;
+            flex: 1
+        }
+
+        .footnote {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin: 18px 0 0
+        }
+
+        .footnote a {
+            margin-left: 4px
+        }
+
+        .secure {
+            text-align: center;
+            margin-top: 24px;
+            color: #737d6b;
+            font-size: 11px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px
+        }
+
+        .secure span {
+            color: var(--lime)
+        }
+
+        footer {
+            padding: 18px 24px;
+            text-align: center;
+            color: #687160;
+            font-size: 11px;
+            border-top: 1px solid #ffffff0b
+        }
+
+        .smallprint {
+            font-size: 11px;
+            color: #737d6b;
+            line-height: 1.5;
+            margin-top: 16px
+        }
+
+        @media(max-width:850px) {
+            .layout {
+                grid-template-columns: 1fr;
+                max-width: 560px;
+                padding-top: 32px;
+                gap: 28px
+            }
+
+            .pitch {
+                min-height: 0;
+                text-align: center;
+                align-items: center
+            }
+
+            .pitch h1 {
+                font-size: 48px
+            }
+
+            .pitch p {
+                margin: 0 auto
+            }
+
+            .field-art {
+                width: 100%;
+                margin-top: 25px;
+                height: 115px
+            }
+
+            .stat {
+                bottom: 16px;
+                left: 18px
+            }
+
+            .top {
+                height: 70px;
+                padding: 0 22px
+            }
+
+            .layout {
+                padding-bottom: 36px
+            }
+        }
+ .brand-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+}
+        @media(max-width:480px) {
+            .top-right {
+                font-size: 12px
+            }
+
+            .brand {
+                font-size: 21px
+            }
+
+            .brand-mark {
+                width: 31px;
+                height: 31px
+            }
+
+            .layout {
+                padding: 24px 15px 28px;
+                gap: 25px
+            }
+
+            .pitch h1 {
+                font-size: 42px;
+                letter-spacing: -2px
+            }
+
+            .pitch p {
+                font-size: 14px
+            }
+
+            .field-art {
+                height: 134px
+            }
+
+            .card {
+                padding: 25px 20px;
+                border-radius: 19px
+            }
+
+            h2 {
+                font-size: 27px
+            }
+
+            .top {
+                padding: 0 16px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="top"><a class="brand" href="index.html" aria-label="CanchaX inicio">
+    <img src="/512.png" alt="" class="brand-logo">
+    cancha<span style="color:var(--lime);margin-left:-10px">X</span>
+</a>
+        <div class="top-right">¿Sos nuevo?<a href="crear-cuenta.html">Crear cuenta ↗</a></div>
+    </header>
+    <main class="layout">
+        <section class="pitch">
+            <div class="eyebrow"><span class="dot"></span> El partido te está esperando</div>
+            <h1>Volvé al juego.<br><span>Entrá a CanchaX.</span></h1>
+            <p>Gestioná tus reservas, descubrí complejos cerca tuyo y preparate para el próximo partido.</p>
+            <div class="field-art">
+                <div class="field-glow"></div>
+                <div class="center-circle"></div>
+                <div class="stat">
+                    <div class="stat-icon">✓</div>
+                    <div><strong>Tu fútbol, siempre organizado</strong><small>Ingresá y seguí desde donde lo
+                            dejaste.</small></div>
+                </div>
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-head">
+                <div class="eyebrow">QUÉ BUENO VERTE DE NUEVO</div>
+                <h2>Iniciar sesión</h2>
+                <p class="sub">Ingresá tus datos para continuar.</p>
+            </div>
+            <div id="message" class="message" role="status" aria-live="polite"></div>
+            <form id="login-form">
+                <div class="field"><label for="email">Correo electrónico</label><input id="email" name="email"
+                        type="email" autocomplete="email" placeholder="vos@correo.com" required></div>
+
+                <div class="field">
+                    <div class="password-row">
+                        <label for="password">Contraseña</label>
+                        <a href="#" id="forgot-link">¿Te la olvidaste?</a>
+                    </div>
+
+                    <div class="password-input-wrapper">
+                        <input id="password" name="password" type="password" autocomplete="current-password"
+                            placeholder="Tu contraseña" required>
+
+                        <button class="toggle-password" id="toggle-password" type="button"
+                            aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+                            <svg id="eye-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <button class="primary" id="submit-btn" type="submit">Iniciar sesión <span>↗</span></button>
+            </form>
+            <button type="button" id="resend-verification" class="resend-verification">¿No recibiste el correo? Enviar otro</button>
+            <div class="divider">ACCESO SEGURO</div>
+            <p class="footnote">¿Todavía no tenés cuenta? <a href="crear-cuenta.html">Creala gratis</a></p>
+            <div class="secure"><span>⌑</span> Autenticación segura con Firebase</div>
+        </section>
+    </main>
+    <footer>© 2026 CanchaX · Hecho para que el fútbol sea más simple.</footer>
+
+    <script type="module">
+        import { supabase } from './supabase-config.js';
+        import { firebaseAuth, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, currentUser, signOut, refreshEmailVerification } from './firebase-config.js';
+
+        const form = document.querySelector('#login-form');
+        const btn = document.querySelector('#submit-btn');
+        const message = document.querySelector('#message');
+        const resendVerification = document.querySelector('#resend-verification');
+// Complejo que el usuario eligió antes de iniciar sesión.
+const parametrosURL = new URLSearchParams(window.location.search);
+const complejoSolicitado = parametrosURL.get('complejo');
+
+function agregarComplejoAlDestino(destino) {
+    if (!complejoSolicitado) {
+        return destino;
+    }
+
+    const urlDestino = new URL(destino, window.location.href);
+
+    urlDestino.searchParams.set('complejo', complejoSolicitado);
+
+    return urlDestino.pathname.split('/').pop()
+        + urlDestino.search
+        + urlDestino.hash;
+}
+
+const passwordInput = document.getElementById('password');
+const togglePassword = document.getElementById('toggle-password');
+
+if (passwordInput && togglePassword) {
+    togglePassword.addEventListener('click', function () {
+        const estaOculta = passwordInput.type === 'password';
+
+        passwordInput.type = estaOculta ? 'text' : 'password';
+
+        togglePassword.setAttribute(
+            'aria-label',
+            estaOculta ? 'Ocultar contraseña' : 'Mostrar contraseña'
+        );
+
+        togglePassword.setAttribute(
+            'title',
+            estaOculta ? 'Ocultar contraseña' : 'Mostrar contraseña'
+        );
+
+        togglePassword.setAttribute('aria-pressed', String(estaOculta));
+
+        // Cambiar el dibujo del ojo sin reemplazar el SVG.
+        const eyeIcon = document.getElementById('eye-icon');
+
+        if (eyeIcon) {
+            eyeIcon.innerHTML = estaOculta
+                ? '<path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3 3.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/>'
+                : '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
+        }
+    });
+}
+
+        let enviandoFormulario = false;
+
+        function showMessage(text, type = 'error') {
+            message.textContent = text;
+            message.className = `message show ${type}`;
+        }
+
+        async function obtenerDestinoUsuario(user) {
+            const { data, error } = await supabase.from('profiles').select('account_type').eq('id', user.uid).maybeSingle();
+            if (error) throw error;
+            if (!data) throw new Error('Esta cuenta todavía no tiene perfil. Completá el registro con el mismo correo y contraseña.');
+            if (data.account_type === 'propietario') return 'panel-propietario.html';
+            if (data.account_type === 'jugador') return 'panel-jugador.html';
+            throw new Error('El perfil no tiene un tipo de cuenta válido.');
+        }
+
+        // Un propietario que llega desde "Reservar" no debe entrar al panel de administración.
+        function mostrarAvisoPropietario() {
+            form.hidden = true;
+            document.querySelector('.divider').hidden = true;
+            document.querySelector('.footnote').hidden = true;
+            message.className = 'message show error';
+            message.innerHTML = '<strong>Tu cuenta actual es de administrador de canchas.</strong><br>Para reservar una cancha, cerrá sesión e iniciá sesión o creá una cuenta de jugador.'
+                + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'
+                + '<button class="primary" type="button" id="aviso-salir" style="width:auto;padding:10px 14px">Cerrar sesión e ingresar como jugador</button>'
+                + '<a class="primary" href="crear-cuenta.html" id="aviso-crear" style="width:auto;padding:10px 14px;text-decoration:none;text-align:center">Crear cuenta de jugador</a>'
+                + '<a href="panel-propietario.html" style="align-self:center;color:inherit">Ir a mi panel</a></div>';
+            document.querySelector('#aviso-salir').addEventListener('click', async () => {
+                await signOut(firebaseAuth);
+                location.reload();
+            });
+            document.querySelector('#aviso-crear').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await signOut(firebaseAuth);
+                location.href = 'crear-cuenta.html';
+            });
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (enviandoFormulario) return;
+
+            message.className = 'message';
+
+            const email = document.querySelector('#email').value.trim();
+            const password = document.querySelector('#password').value;
+
+            if (!email || !password) {
+                showMessage('Ingresá tu correo electrónico y contraseña.');
+                return;
+            }
+
+            enviandoFormulario = true;
+            btn.disabled = true;
+            btn.textContent = 'Ingresando…';
+
+            try {
+                const { user } = await signInWithEmailAndPassword(firebaseAuth, email, password);
+                if (!await refreshEmailVerification(user)) {
+                    await signOut(firebaseAuth);
+                    resendVerification.hidden = false;
+                    showMessage('Todavía no confirmaste tu correo. Revisá tu bandeja de entrada y spam, abrí el enlace de Firebase y volvé a intentar.');
+                    return;
+                }
+                resendVerification.hidden = true;
+                const destino = await obtenerDestinoUsuario(user);
+                if (destino === 'panel-propietario.html' && complejoSolicitado) {
+                    mostrarAvisoPropietario();
+                    return;
+                }
+                showMessage('¡Inicio de sesión correcto! Redirigiendo…', 'success');
+
+                // Evita volver al formulario con el botón Atrás.
+       window.location.replace(
+    agregarComplejoAlDestino(destino)
+);
+
+            } catch (err) {
+                let detail;
+                if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(err.code)) {
+                    detail = 'El correo o la contraseña no son correctos.';
+                } else {
+                    detail = err.message || 'No se pudo iniciar sesión. Intentá nuevamente.';
+                }
+                if (firebaseAuth.currentUser) {
+                    try { await signOut(firebaseAuth); } catch (signOutError) { detail += ' No se pudo cerrar la sesión: ' + signOutError.message; }
+                }
+                showMessage(detail);
+            } finally {
+                enviandoFormulario = false;
+                btn.disabled = false;
+                btn.innerHTML = 'Iniciar sesión <span>↗</span>';
+            }
+        });
+
+        resendVerification.addEventListener('click', async () => {
+            if (enviandoFormulario) return;
+            const email = document.querySelector('#email').value.trim();
+            const password = document.querySelector('#password').value;
+            if (!email || !password) {
+                showMessage('Ingresá tu correo y contraseña para enviar otra confirmación.');
+                return;
+            }
+            enviandoFormulario = true;
+            resendVerification.disabled = true;
+            btn.disabled = true;
+            try {
+                const { user } = await signInWithEmailAndPassword(firebaseAuth, email, password);
+                if (await refreshEmailVerification(user)) {
+                    await signOut(firebaseAuth);
+                    resendVerification.hidden = true;
+                    showMessage('Tu correo ya está confirmado. Ahora podés iniciar sesión.', 'success');
+                } else {
+                    await sendEmailVerification(user);
+                    await signOut(firebaseAuth);
+                    showMessage('Enviamos otro enlace. Revisá tu correo y la carpeta de spam; después volvé a iniciar sesión.', 'success');
+                }
+            } catch (err) {
+                let detail = err.message || 'No se pudo enviar el correo de confirmación.';
+                if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(err.code)) detail = 'El correo o la contraseña no son correctos.';
+                if (firebaseAuth.currentUser) {
+                    try { await signOut(firebaseAuth); } catch (signOutError) { detail += ' No se pudo cerrar la sesión: ' + signOutError.message; }
+                }
+                showMessage(detail);
+            } finally {
+                enviandoFormulario = false;
+                resendVerification.disabled = false;
+                btn.disabled = false;
+            }
+        });
+
+        document.querySelector('#forgot-link').addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (enviandoFormulario) return;
+            message.className = 'message';
+
+            const emailInput = document.querySelector('#email');
+            const email = emailInput.value.trim();
+
+            if (!email || !emailInput.validity.valid) {
+                showMessage(
+                    'Escribí un correo electrónico válido antes de solicitar la recuperación.'
+                );
+                return;
+            }
+
+            enviandoFormulario = true;
+            btn.disabled = true;
+            resendVerification.disabled = true;
+            e.currentTarget.setAttribute('aria-disabled', 'true');
+            try {
+                await sendPasswordResetEmail(firebaseAuth, email);
+
+                showMessage(
+                    'Si existe una cuenta para ese correo, recibirás un enlace para restablecer la contraseña. Revisá también la carpeta de spam.',
+                    'success'
+                );
+            } catch (err) {
+                if (err.code === 'auth/user-not-found') {
+                    showMessage('Si existe una cuenta para ese correo, recibirás un enlace para restablecer la contraseña. Revisá también la carpeta de spam.', 'success');
+                } else if (err.code === 'auth/too-many-requests') {
+                    showMessage('Demasiados intentos. Esperá un momento y volvé a intentar.');
+                } else {
+                    showMessage(err.message || 'No se pudo enviar el correo de recuperación.');
+                }
+            } finally {
+                enviandoFormulario = false;
+                btn.disabled = false;
+                resendVerification.disabled = false;
+                document.querySelector('#forgot-link').removeAttribute('aria-disabled');
+            }
+        });
+
+        // Si ya existe una sesión, dirigir al usuario a su panel.
+        async function comprobarSesionExistente() {
+            try {
+                const user = await currentUser();
+                if (!user) {
+                    if (parametrosURL.get('verificar') === '1') showMessage('Confirmá tu correo electrónico y después volvé a iniciar sesión.');
+                    return;
+                }
+                if (!await refreshEmailVerification(user)) {
+                    await signOut(firebaseAuth);
+                    resendVerification.hidden = false;
+                    showMessage('Todavía no confirmaste tu correo. Revisá tu bandeja de entrada y spam, abrí el enlace y volvé a intentar.');
+                    return;
+                }
+                const destino = await obtenerDestinoUsuario(user);
+                if (destino === 'panel-propietario.html' && complejoSolicitado) {
+                    mostrarAvisoPropietario();
+                    return;
+                }
+                window.location.replace(agregarComplejoAlDestino(destino));
+            } catch (err) {
+                showMessage(err.message || 'No se pudo cargar el perfil.');
+            }
+        }
+
+        comprobarSesionExistente();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Confirmar correo | CanchaX</title>
+    <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+    <main class="main" style="max-width:520px;margin:8vh auto">
+        <article class="card">
+            <h1>Confirmación de correo</h1>
+            <div id="message" class="message show" role="status" aria-live="polite">Comprobando el enlace…</div>
+            <p><a href="iniciar-sesion.html">Ir a iniciar sesión</a></p>
+            <p><a href="iniciar-sesion.html">Solicitar otro correo de confirmación desde iniciar sesión</a></p>
+        </article>
+    </main>
+    <script type="module">
+        import { obtenerCodigoDeAccion } from './auth-enlace.js';
+        import { firebaseAuth, applyActionCode } from './firebase-config.js';
+        const message = document.querySelector('#message');
+        try {
+            if (new URLSearchParams(location.search).has('oobCode')) {
+                await applyActionCode(firebaseAuth, obtenerCodigoDeAccion('verifyEmail'));
+                history.replaceState(null, '', location.pathname);
+                message.textContent = '¡Correo confirmado! Ya podés iniciar sesión.';
+                message.className = 'message show success';
+            } else {
+                message.textContent = 'Abrí el enlace de confirmación que recibiste por correo. Después volvé a iniciar sesión.';
+                message.className = 'message show';
+            }
+        } catch (error) {
+            message.textContent = error.message || 'No se pudo comprobar el enlace de confirmación.';
+            message.className = 'message show error';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+name = "cancha-x-imagenes"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "cancha"
+
+[vars]
+FIREBASE_PROJECT_ID = "cancha-x"
+SUPABASE_URL = "https://ynilovbowxnrxqrluiaz.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_GuaDpamc1FIXyapdVpfzwQ_njxJx9rJ"
+ALLOWED_ORIGINS = "https://cancha-x.web.app,https://cancha-x.firebaseapp.com,http://localhost:3000,http://127.0.0.1:5500,http://localhost:8765"

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080d13">
+    <meta name="robots" content="noindex">
+    <title>Página no encontrada — CanchaX</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="/192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #080d13;
+            --text: #f4f7f8;
+            --muted: #a7b5bc;
+            --lime: #c5ff43;
+            --line: rgba(255, 255, 255, .09);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "DM Sans", sans-serif;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+            background-size: 54px 54px;
+            mask-image: linear-gradient(to bottom, black, transparent 80%);
+            opacity: .16;
+        }
+        a { color: inherit; text-decoration: none; }
+        a:focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
+        .wrap { width: min(1180px, calc(100% - 44px)); margin: auto; }
+        .nav {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 82px;
+            gap: 20px;
+            border-bottom: 1px solid var(--line);
+        }
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font: 700 23px "Space Grotesk", sans-serif;
+            letter-spacing: -1px;
+        }
+        .brand img { width: 35px; height: 35px; border-radius: 11px; }
+        .brand span { color: var(--lime); }
+        .nav-link { color: #b0bbc1; font-size: 14px; }
+        .nav-link:hover { color: var(--text); }
+        main {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 60px;
+            min-height: calc(100vh - 150px);
+            padding-block: 70px;
+        }
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 12px;
+            border: 1px solid rgba(197, 255, 67, .2);
+            border-radius: 999px;
+            background: rgba(197, 255, 67, .07);
+            color: var(--lime);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .eyebrow::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        h1 {
+            max-width: 550px;
+            margin: 24px 0 18px;
+            font: 700 clamp(42px, 5vw, 66px)/1.04 "Space Grotesk", sans-serif;
+            letter-spacing: -.05em;
+        }
+        h1 span { color: var(--lime); }
+        .description { max-width: 470px; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.7; }
+        .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            min-height: 48px;
+            padding: 12px 18px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: transform .2s, background .2s;
+        }
+        .btn:hover { transform: translateY(-2px); background: #1b2731; }
+        .btn-primary { border-color: transparent; background: var(--lime); color: #11170c; }
+        .btn-primary:hover { background: #d5ff79; }
+        .hint { margin: 25px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+        .visual {
+            position: relative;
+            display: grid;
+            place-items: center;
+            min-height: 400px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            background: radial-gradient(circle at 50% 40%, rgba(197, 255, 67, .13), transparent 55%), linear-gradient(145deg, #141f29, #0d151c);
+        }
+        .visual::before {
+            content: "";
+            position: absolute;
+            width: 75%;
+            aspect-ratio: 1.45;
+            border: 1px solid rgba(197, 255, 67, .2);
+            border-radius: 8px;
+            transform: rotate(-12deg);
+            background: linear-gradient(90deg, transparent calc(50% - .5px), rgba(197, 255, 67, .2) 50%, transparent calc(50% + .5px));
+        }
+        .visual::after {
+            content: "";
+            position: absolute;
+            width: 24%;
+            aspect-ratio: 1;
+            border: 1px solid rgba(197, 255, 67, .2);
+            border-radius: 50%;
+        }
+        .score {
+            position: relative;
+            z-index: 1;
+            color: var(--lime);
+            font: 700 clamp(100px, 15vw, 190px)/1 "Space Grotesk", sans-serif;
+            letter-spacing: -.09em;
+            text-shadow: 0 10px 50px rgba(197, 255, 67, .18);
+        }
+        .visual-label {
+            position: absolute;
+            bottom: 30px;
+            color: #9cabb2;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        footer {
+            position: relative;
+            padding: 20px 0 28px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 13px;
+        }
+        @media (max-width: 760px) {
+            main { grid-template-columns: 1fr; gap: 36px; min-height: auto; padding-block: 56px; }
+            .visual { min-height: 270px; }
+            .score { font-size: clamp(110px, 27vw, 170px); }
+        }
+        @media (max-width: 420px) {
+            .wrap { width: calc(100% - 32px); }
+            .actions { flex-direction: column; }
+            .visual { min-height: 230px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .btn { transition: none; }
+            .btn:hover { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="wrap nav">
+        <a class="brand" href="/index.html" aria-label="CanchaX, ir al inicio">
+            <img src="/512.png" alt="">
+            <span>CanchaX</span>
+        </a>
+        <a class="nav-link" href="/index.html">Volver al inicio ↗</a>
+    </header>
+    <main class="wrap">
+        <section>
+            <div class="eyebrow">Error 404 · Página no encontrada</div>
+            <h1>Esta página quedó <span>fuera de la cancha.</span></h1>
+            <p class="description">La página que buscás no existe o ya no está disponible. Volvé al inicio y encontrá tu próximo partido.</p>
+            <div class="actions">
+                <a class="btn btn-primary" href="/index.html">Ir al inicio <span aria-hidden="true">↗</span></a>
+                <a class="btn" href="/index.html#mapa-complejos">Buscar canchas <span aria-hidden="true">→</span></a>
+            </div>
+            <p class="hint">Si escribiste la dirección, revisá que esté correcta e intentá de nuevo.</p>
+        </section>
+        <div class="visual" aria-hidden="true">
+            <div class="score">404</div>
+            <div class="visual-label">Fuera de juego</div>
+        </div>
+    </main>
+    <footer class="wrap">CanchaX · Tu próximo partido empieza acá.</footer>
+</body>
+</html>

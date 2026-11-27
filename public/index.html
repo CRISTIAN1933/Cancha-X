@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <link rel="stylesheet" href="visor-imagen.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080d13">
+    <title>CanchaX — Reservá el próximo partido</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Icono de la pestaña del navegador -->
+<link rel="icon" type="image/png" sizes="192x192" href="/192.png">
+
+<!-- Icono para dispositivos Apple -->
+<link rel="apple-touch-icon" sizes="192x192" href="/192.png">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080d13;
+            --panel: #101821;
+            --panel2: #141f29;
+            --line: rgba(255, 255, 255, .09);
+            --text: #f4f7f8;
+            --muted: #91a0aa;
+            --lime: #c5ff43;
+            --cyan: #65e8e0;
+            --radius: 22px
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden
+        }
+
+        body:before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: .16;
+            background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
+            background-size: 54px 54px;
+            mask-image: linear-gradient(to bottom, black, transparent 80%)
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer
+        }
+
+        .wrap {
+            width: min(1180px, calc(100% - 44px));
+            margin: auto
+        }
+
+        .nav {
+            height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            border-bottom: 1px solid var(--line);
+            position: relative;
+            z-index: 3
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font: 700 23px 'Space Grotesk';
+            letter-spacing: -1px
+        }
+
+        .brand-mark {
+            width: 35px;
+            height: 35px;
+            border-radius: 11px;
+            background: var(--lime);
+            color: #0b1114;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            box-shadow: 0 0 28px #c5ff4330
+        }
+
+        .brand span:last-child {
+            color: var(--lime)
+        }
+
+        .navlinks {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            color: #b0bbc1;
+            font-size: 14px
+        }
+
+        .navlinks a:hover {
+            color: white
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 12px 17px;
+            font-weight: 700;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: .2s
+        }
+
+        .btn:hover {
+            transform: translateY(-2px)
+        }
+
+        .btn-ghost {
+            border-color: var(--line);
+            background: transparent;
+            color: #eef3f4
+        }
+
+        .btn-primary {
+            background: var(--lime);
+            color: #11170c;
+            box-shadow: 0 8px 26px #c5ff431b
+        }
+
+        .btn-primary:hover {
+            background: #d5ff79
+        }
+
+        .menu-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid var(--line);
+            color: white;
+            border-radius: 10px;
+            padding: 9px 11px;
+            font-size: 20px
+        }
+
+        .hero {
+            padding: 78px 0 72px;
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            align-items: center;
+            gap: 52px;
+            position: relative
+        }
+
+        /* Filtros de búsqueda integrados al mapa */
+        .map-filter-row.search-panel {
+            grid-template-columns: minmax(220px, 1.5fr) minmax(180px, 1fr) minmax(180px, 1fr);
+            align-items: end;
+            margin-bottom: 18px;
+        }
+
+        .map-filter-row .field {
+            min-width: 0;
+        }
+
+        .map-filter-row .field label {
+            color: #8797a0;
+        }
+
+        .map-filter-row .field input,
+        .map-filter-row .field select {
+            min-height: 46px;
+        }
+
+        /* Tablet */
+        @media (max-width: 900px) {
+            .map-filter-row.search-panel {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .map-filter-row .field:first-child {
+                grid-column: span 2;
+            }
+        }
+
+        /* Móvil */
+        @media (max-width: 650px) {
+            .map-filter-row.search-panel {
+                grid-template-columns: 1fr 1fr;
+                padding: 15px;
+                gap: 12px;
+            }
+
+            .map-filter-row .field:first-child {
+                grid-column: span 2;
+            }
+
+            .map-filter-row .field input,
+            .map-filter-row .field select {
+                font-size: 12px;
+                padding: 13px 10px;
+            }
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--lime);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            border: 1px solid #c5ff4333;
+            background: #c5ff430b;
+            padding: 9px 12px;
+            border-radius: 99px
+        }
+
+        .pulse {
+            width: 7px;
+            height: 7px;
+            background: var(--lime);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--lime)
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0
+        }
+
+        h1 {
+            font: 700 clamp(44px, 5.5vw, 76px)/.99 'Space Grotesk';
+            letter-spacing: -4px;
+            margin: 23px 0 23px;
+            max-width: 650px
+        }
+
+        h1 em {
+            font-style: normal;
+            color: var(--lime)
+        }
+
+        .hero-copy {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--muted);
+            max-width: 510px;
+            margin-bottom: 29px
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .hero-buttons .btn {
+            padding: 15px 19px
+        }
+
+        .micro-proof {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-top: 30px;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .avatars {
+            display: flex;
+            padding-left: 4px
+        }
+
+        .avatar {
+            width: 29px;
+            height: 29px;
+            margin-left: -5px;
+            border: 2px solid var(--bg);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #273d3d;
+            font-size: 12px
+        }
+
+        .avatar:nth-child(2) {
+            background: #594638
+        }
+
+        .avatar:nth-child(3) {
+            background: #343e5b
+        }
+
+        .avatar:nth-child(4) {
+            background: #53532e
+        }
+
+        .micro-proof strong {
+            color: #f5f7f8
+        }
+
+        .hero-visual {
+            min-height: 465px;
+            position: relative;
+            display: grid;
+            place-items: center
+        }
+
+        .glow {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: #b8ff3820;
+            filter: blur(75px)
+        }
+
+        .pitch-card {
+            width: min(100%, 470px);
+            position: relative;
+            background: linear-gradient(145deg, #17232c, #0d141b);
+            border: 1px solid #ffffff1a;
+            border-radius: 26px;
+            padding: 18px;
+            box-shadow: 0 30px 90px #0008;
+            transform: rotate(1deg)
+        }
+
+        .pitch-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 3px 17px
+        }
+
+        .tiny-label {
+            font-size: 10px;
+            letter-spacing: 1.3px;
+            color: #81919a;
+            text-transform: uppercase
+        }
+
+        .status {
+            font-size: 10px;
+            color: var(--lime);
+            background: #c5ff4312;
+            border: 1px solid #c5ff4335;
+            padding: 6px 9px;
+            border-radius: 7px
+        }
+
+        .pitch {
+            height: 260px;
+            border: 1px solid #d9ffad70;
+            border-radius: 13px;
+            position: relative;
+            overflow: hidden;
+            background: repeating-linear-gradient(0deg, #1b633f 0, #1b633f 32px, #1e7047 32px, #1e7047 64px)
+        }
+
+        .pitch:before {
+            content: "";
+            position: absolute;
+            inset: 13px;
+            border: 1px solid #d9ffad8c;
+            border-radius: 2px
+        }
+
+        .midline {
+            position: absolute;
+            left: 50%;
+            top: 13px;
+            bottom: 13px;
+            border-left: 1px solid #d9ffad8c
+        }
+
+        .center-circle {
+            position: absolute;
+            width: 82px;
+            height: 82px;
+            border: 1px solid #d9ffad8c;
+            border-radius: 50%;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%)
+        }
+
+        .box-area {
+            position: absolute;
+            top: 50%;
+            width: 48px;
+            height: 115px;
+            border: 1px solid #d9ffad8c;
+            transform: translateY(-50%)
+        }
+
+        .box-left {
+            left: 13px;
+            border-left: 0
+        }
+
+        .box-right {
+            right: 13px;
+            border-right: 0
+        }
+
+        .goal {
+            position: absolute;
+            top: 50%;
+            width: 12px;
+            height: 47px;
+            border: 2px solid #e6ffd1;
+            transform: translateY(-50%)
+        }
+
+        .goal-left {
+            left: 0;
+            border-left: 0
+        }
+
+        .goal-right {
+            right: 0;
+            border-right: 0
+        }
+
+        .player-dot {
+            position: absolute;
+            width: 11px;
+            height: 11px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: var(--lime);
+            box-shadow: 0 0 12px #c5ff43;
+            left: 28%;
+            top: 34%
+        }
+
+        .player-dot.p2 {
+            left: 39%;
+            top: 64%;
+            background: var(--cyan);
+            box-shadow: 0 0 12px var(--cyan)
+        }
+
+        .player-dot.p3 {
+            left: 62%;
+            top: 42%
+        }
+
+        .ball {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: white;
+            left: 52%;
+            top: 54%;
+            box-shadow: 0 0 15px white
+        }
+
+        .pitch-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 17px 3px 2px
+        }
+
+        .pitch-name {
+            font-weight: 700;
+            font-size: 14px
+        }
+
+        .pitch-location {
+            font-size: 11px;
+            color: #82939d;
+            margin-top: 5px
+        }
+
+        .price {
+            font: 700 19px 'Space Grotesk';
+            color: var(--lime)
+        }
+
+        .price small {
+            font: 400 10px 'DM Sans';
+            color: #82939d
+        }
+
+        .floating-tag {
+            position: absolute;
+            background: #121c23;
+            border: 1px solid #ffffff1c;
+            border-radius: 14px;
+            padding: 13px 15px;
+            box-shadow: 0 15px 35px #0007;
+            display: flex;
+            gap: 11px;
+            align-items: center
+        }
+
+        .floating-tag.one {
+            top: 56px;
+            right: -13px
+        }
+
+        .floating-tag.two {
+            bottom: 42px;
+            left: -20px
+        }
+
+        .tag-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #c5ff4316;
+            display: grid;
+            place-items: center;
+            color: var(--lime);
+            font-size: 18px
+        }
+
+        .tag-title {
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .tag-sub {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .section {
+            padding: 75px 0
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 25px;
+            margin-bottom: 30px
+        }
+
+        .kicker {
+            color: var(--lime);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+            margin-bottom: 13px
+        }
+
+        .section h2 {
+            font: 700 clamp(30px, 4vw, 43px)/1.1 'Space Grotesk';
+            letter-spacing: -1.8px;
+            margin-bottom: 0
+        }
+
+        .section-desc {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 370px;
+            margin: 0
+        }
+
+        .search-panel {
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: linear-gradient(120deg, #121c24, #0e151c);
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end
+        }
+
+        .field label {
+            display: block;
+            color: #8797a0;
+            font-size: 11px;
+            margin: 0 0 9px 3px
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            min-width: 0;
+            padding: 14px 13px;
+            background: #0a1117;
+            border: 1px solid #ffffff13;
+            border-radius: 10px;
+            color: #eaf0f1;
+            outline: none;
+            font: 13px 'DM Sans'
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #c5ff4380
+        }
+
+        .field select option {
+            background: #101821
+        }
+
+        .search-panel .btn {
+            height: 46px;
+            white-space: nowrap
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px
+        }
+
+        .feature {
+            padding: 25px;
+            border-radius: 19px;
+            border: 1px solid var(--line);
+            background: linear-gradient(145deg, #121b23, #0d141a);
+            min-height: 200px
+        }
+
+        .feature-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: #c5ff4312;
+            color: var(--lime);
+            font-size: 21px;
+            margin-bottom: 23px
+        }
+
+        .feature h3 {
+            font: 600 18px 'Space Grotesk';
+            margin-bottom: 9px
+        }
+
+        .feature p {
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--muted);
+            margin-bottom: 0
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px
+        }
+
+        .step {
+            border-top: 1px solid var(--line);
+            padding-top: 20px
+        }
+
+        .step-number {
+            font: 700 12px 'Space Grotesk';
+            color: var(--lime);
+            margin-bottom: 24px
+        }
+
+        .step h3 {
+            font: 600 20px 'Space Grotesk';
+            margin-bottom: 9px
+        }
+
+        .step p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7
+        }
+
+        .cta {
+            margin: 30px 0 75px;
+            padding: 42px;
+            border-radius: 25px;
+            border: 1px solid #c5ff4330;
+            background: radial-gradient(ellipse at 85% 0%, #c5ff4318, transparent 50%), linear-gradient(120deg, #141f25, #0d151b);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px
+        }
+
+        .cta h2 {
+            font: 700 clamp(27px, 3.4vw, 39px)/1.1 'Space Grotesk';
+            letter-spacing: -1.5px;
+            margin-bottom: 10px
+        }
+
+        .cta p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 0
+        }
+
+        .footer {
+            border-top: 1px solid var(--line);
+            padding: 25px 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            color: #74848d;
+            font-size: 11px
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 25px;
+            transform: translate(-50%, 20px);
+            background: #d5ff79;
+            color: #11170c;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 13px 18px;
+            border-radius: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: .25s;
+            z-index: 10;
+            box-shadow: 0 10px 35px #0008
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+/* =====================================================
+   RESULTADOS DEL MAPA — TARJETAS CANCHAX
+   ===================================================== */
+
+.home-complex-detail { margin-top: 24px; padding: 22px; border: 1px solid var(--line); border-radius: 16px; }
+.home-complex-detail[hidden] { display: none; }
+.home-detail-heading { display: grid; grid-template-columns: 1fr minmax(180px, 280px); gap: 20px; align-items: start; }
+.home-detail-heading h3 { margin: 8px 0; font-size: 24px; }
+.home-detail-heading p, .home-detail-court p { color: #a1aa98; line-height: 1.5; }
+.home-detail-complex-photo, .home-detail-court-photo { overflow: hidden; border-radius: 12px; background: #10170e; }
+.home-detail-complex-photo { height: 170px; }
+.home-detail-court-photo { height: 135px; }
+.home-detail-complex-photo img, .home-detail-court-photo img { width: 100%; height: 100%; object-fit: cover; }
+.home-detail-placeholder { height: 100%; display: grid; place-items: center; color: #a1aa98; }
+.home-complex-detail h4 { margin: 22px 0 12px; }
+.home-detail-courts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.home-detail-court { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.home-detail-court > div:last-child { padding: 12px; }
+.home-detail-court h5 { margin: 0 0 6px; font-size: 15px; }
+.home-detail-court p { margin: 0 0 8px; font-size: 13px; }
+.home-detail-error { color: #ff8181; }
+@media (max-width: 650px) {
+    .home-detail-heading { grid-template-columns: 1fr; }
+}
+.map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+.map-layout > div:first-child {
+    min-width: 0;
+}
+
+.map-canvas {
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 18px;
+    min-height: 450px;
+    height: 450px;
+    overflow: hidden;
+    background: #101821;
+}
+
+#homeMapResults {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    max-height: 450px;
+    overflow-y: auto;
+    padding: 2px 7px 8px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #35434a transparent;
+}
+
+#homeMapResults::-webkit-scrollbar {
+    width: 6px;
+}
+
+#homeMapResults::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#homeMapResults::-webkit-scrollbar-thumb {
+    background: #35434a;
+    border-radius: 99px;
+}
+
+.map-result {
+    position: relative;
+    padding: 4px;
+ 
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 11px;
+    background:
+        radial-gradient(ellipse at top right, rgba(197, 255, 67, .055), transparent 58%),
+        linear-gradient(145deg, #151f28, #10171e);
+    cursor: pointer;
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.map-result:hover {
+    border-color: rgba(197, 255, 67, .42);
+    background:
+        radial-gradient(ellipse at top right, rgba(197, 255, 67, .09), transparent 58%),
+        linear-gradient(145deg, #192630, #111a21);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .2);
+}
+
+.map-result:focus-within {
+    outline: 2px solid var(--lime);
+    outline-offset: 2px;
+}
+
+.map-result-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.map-result-title-group {
+    min-width: 0;
+}
+
+.map-result h3 {
+    margin: 0;
+    color: var(--text);
+    font: 700 17px/1.35 'Space Grotesk', sans-serif;
+    letter-spacing: -.35px;
+    overflow-wrap: anywhere;
+}
+
+.map-result-location {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 7px 0 0;
+    color: #98a7b0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.map-result-location-icon {
+    color: var(--lime);
+    flex-shrink: 0;
+}
+
+.map-result-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex-shrink: 0;
+    padding: 6px 9px;
+    border: 1px solid rgba(197, 255, 67, .2);
+    border-radius: 9px;
+    background: rgba(197, 255, 67, .08);
+    color: var(--lime);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.map-result-divider {
+    height: 1px;
+    margin: 14px 0;
+    background: rgba(255, 255, 255, .075);
+}
+
+.map-result-courts-label {
+    margin-bottom: 9px;
+    color: #8797a0;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+}
+
+.map-result-courts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    max-height: 110px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.map-result-court {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 7px 9px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .035);
+    color: #d5dfe3;
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.map-result-court::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--cyan);
+}
+
+.map-result-no-courts {
+    color: #a1adb4;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.map-result-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 17px;
+}
+
+.map-result-price-label {
+    margin-bottom: 4px;
+    color: #8d9ca5;
+    font-size: 10px;
+}
+
+.map-result-price {
+    color: var(--lime);
+    font: 700 21px/1.2 'Space Grotesk', sans-serif;
+    letter-spacing: -.5px;
+    overflow-wrap: anywhere;
+}
+
+.map-result-price small {
+    color: #93a1a8;
+    font: 400 11px 'DM Sans', sans-serif;
+    letter-spacing: 0;
+}
+
+.map-result-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 7px;
+    color: #a1b0b6;
+    font-size: 10px;
+}
+
+.map-result-status-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--lime);
+}
+
+.map-result-status.pending .map-result-status-dot {
+    background: #8797a0;
+}
+
+.map-result-action {
+    flex-shrink: 0;
+    min-height: 39px;
+    padding: 10px 13px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--lime);
+    color: #11170c;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background .2s, transform .2s;
+}
+
+.map-result-action:hover {
+    background: #d8ff83;
+    transform: translateY(-1px);
+}
+
+.map-results-empty {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 200px;
+    padding: 30px 22px;
+    border: 1px dashed rgba(255, 255, 255, .14);
+    border-radius: 17px;
+    background: rgba(255, 255, 255, .02);
+    text-align: center;
+}
+
+.map-results-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    background: rgba(197, 255, 67, .09);
+    color: var(--lime);
+    font-size: 21px;
+}
+
+.map-results-empty b {
+    margin-bottom: 7px;
+    font: 600 16px 'Space Grotesk', sans-serif;
+}
+
+.map-results-empty p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Tablet y móvil */
+@media (max-width: 900px) {
+    .map-layout {
+        grid-template-columns: 1fr;
+    }
+
+    #homeMapResults {
+        max-height: 430px;
+    }
+
+    .map-canvas {
+        height: 380px;
+        min-height: 380px;
+    }
+}
+
+@media (max-width: 650px) {
+    .map-layout {
+        gap: 14px;
+    }
+
+    .map-canvas {
+        height: 320px;
+        min-height: 320px;
+        border-radius: 14px;
+    }
+
+    #homeMapResults {
+        max-height: 400px;
+        gap: 10px;
+        padding-right: 3px;
+    }
+
+    .map-result {
+        padding: 15px;
+        border-radius: 14px;
+    }
+
+    .map-result h3 {
+        font-size: 15px;
+    }
+
+    .map-result-price {
+        font-size: 19px;
+    }
+
+    .map-result-bottom {
+        align-items: center;
+        gap: 8px;
+    }
+
+    .map-result-action {
+        padding: 10px;
+        font-size: 11px;
+    }
+}
+        @media(max-width:900px) {
+            .navlinks {
+                gap: 16px
+            }
+
+            .hero {
+                gap: 25px;
+                padding-top: 60px
+            }
+
+            .hero-visual {
+                min-height: 400px
+            }
+
+            .pitch {
+                height: 225px
+            }
+
+            .floating-tag.one {
+                right: -4px
+            }
+
+            .floating-tag.two {
+                left: -4px
+            }
+
+            .search-panel {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .search-panel .btn {
+                grid-column: span 2
+            }
+
+            .section {
+                padding: 58px 0
+            }
+        }
+
+        @media(max-width:650px) {
+            .wrap {
+                width: min(100% - 30px, 520px)
+            }
+
+            .nav {
+                height: 70px
+            }
+
+            .brand {
+                font-size: 21px
+            }
+
+            .menu-btn {
+                display: block
+            }
+
+            .navlinks {
+                display: none;
+                position: absolute;
+                top: 69px;
+                left: -1px;
+                right: -1px;
+                padding: 18px;
+                background: #0e161e;
+                border: 1px solid var(--line);
+                border-radius: 0 0 15px 15px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0
+            }
+
+            .navlinks.open {
+                display: flex
+            }
+
+            .navlinks a {
+                padding: 13px 7px;
+                border-bottom: 1px solid var(--line)
+            }
+
+            .nav-actions .btn-ghost {
+                display: none
+            }
+
+            .nav-actions .btn-primary {
+                padding: 10px 12px;
+                font-size: 12px
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 54px 0 35px;
+                gap: 10px
+            }
+
+            .hero h1 {
+                font-size: clamp(46px, 12vw, 65px);
+                letter-spacing: -2.8px;
+                margin-top: 20px
+            }
+
+            .hero-copy {
+                font-size: 14px
+            }
+
+            .hero-buttons .btn {
+                flex: 1
+            }
+
+            .micro-proof {
+                margin-top: 22px
+            }
+
+            .hero-visual {
+                min-height: 370px;
+                margin: 0 -2px
+            }
+
+            .pitch-card {
+                padding: 12px;
+                border-radius: 20px
+            }
+
+            .pitch {
+                height: 205px
+            }
+
+            .floating-tag.one {
+                top: 14px;
+                right: 0
+            }
+
+            .floating-tag.two {
+                bottom: 12px;
+                left: 0
+            }
+
+            .section {
+                padding: 48px 0
+            }
+
+            .section-head {
+                display: block
+            }
+
+            .section-desc {
+                margin-top: 15px
+            }
+
+            .search-panel {
+                padding: 15px;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px
+            }
+
+            .field:first-child {
+                grid-column: span 2
+            }
+
+            .field input,
+            .field select {
+                font-size: 12px;
+                padding: 13px 10px
+            }
+
+            .features,
+            .steps {
+                grid-template-columns: 1fr;
+                gap: 12px
+            }
+
+            .feature {
+                min-height: auto;
+                padding: 21px
+            }
+
+            .feature-icon {
+                margin-bottom: 15px
+            }
+
+            .step {
+                padding-top: 17px
+            }
+
+            .step-number {
+                margin-bottom: 14px
+            }
+
+            .cta {
+                margin: 10px 0 48px;
+                padding: 27px 22px;
+                display: block
+            }
+
+            .cta .btn {
+                margin-top: 22px;
+                width: 100%
+            }
+
+            .footer {
+                align-items: flex-start;
+                flex-direction: column
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+                gap: 15px
+            }
+        }
+.brand-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+}
+        .map-canvas {
+            width: 100%;
+            min-height: 450px;
+            height: 450px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #e5e7eb;
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            html {
+                scroll-behavior: auto
+            }
+
+            *,
+            *:before,
+            *:after {
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="wrap nav">    <a class="brand" href="#inicio" aria-label="CanchaX inicio">
+        <img src="/512.png" alt="" class="brand-logo">
+        cancha<span>X</span>
+    </a>
+        <nav class="navlinks" id="navlinks"><a href="#mapa-complejos">Encontrar cancha</a> <a href="#como-funciona">Cómo funciona</a><a href="#complejos">Para complejos</a></nav>
+        <div class="nav-actions"><a class="btn btn-ghost" href="iniciar-sesion.html">Iniciar sesión</a><a
+                class="btn btn-primary" href="crear-cuenta.html">Crear cuenta <span>↗</span></a><button class="menu-btn"
+                id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button></div>
+    </header>
+    <main id="inicio">
+        <section class="wrap hero">
+            <div>
+                <div class="eyebrow"><span class="pulse"></span> El partido empieza acá</div>
+                <h1>Tu próxima<br>cancha está<br><em>a un toque.</em></h1>
+                <p class="hero-copy">Encontrá canchas cerca tuyo, compará horarios y reservá en minutos. Menos mensajes
+                    para coordinar, más tiempo jugando.</p>
+                <div class="hero-buttons"><a class="btn btn-primary" href="#mapa-complejos">
+    Encontrar una cancha <span>↗</span>
+</a><a class="btn btn-ghost" href="#complejos">Tengo un complejo
+                        <span>→</span></a></div>
+                <div class="micro-proof">
+                    <div class="avatars"><span class="avatar">⚽</span><span class="avatar">🏃</span><span
+                            class="avatar">✦</span><span class="avatar">+</span></div><span><strong>Tu equipo, tu
+                            horario.</strong><br>Todo organizado en un solo lugar.</span>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="glow"></div>
+                <div class="pitch-card">
+                    <div class="pitch-top">
+                        <div>
+                            <div class="tiny-label">Vista previa · cancha destacada</div>
+                        </div><span class="status">● DISPONIBLE HOY</span>
+                    </div>
+                    <div class="pitch">
+                        <div class="midline"></div>
+                        <div class="center-circle"></div>
+                        <div class="box-area box-left"></div>
+                        <div class="box-area box-right"></div>
+                        <div class="goal goal-left"></div>
+                        <div class="goal goal-right"></div><span class="player-dot"></span><span
+                            class="player-dot p2"></span><span class="player-dot p3"></span><span class="ball"></span>
+                    </div>
+                    <div class="pitch-bottom">
+                        <div>
+                            <div class="pitch-name">Tu próximo partido</div>
+                            <div class="pitch-location">⌖ Complejos cerca de vos</div>
+                        </div>
+                        <div class="price">Desde $— <small>/ hora</small></div>
+                    </div>
+                </div>
+                <div class="floating-tag one">
+                    <div class="tag-icon">◷</div>
+                    <div>
+                        <div class="tag-title">Reservá en segundos</div>
+                        <div class="tag-sub">Elegí horario y confirmá</div>
+                    </div>
+                </div>
+                <div class="floating-tag two">
+                    <div class="tag-icon">⌖</div>
+                    <div>
+                        <div class="tag-title">Todo cerca tuyo</div>
+                        <div class="tag-sub">Descubrí nuevos complejos</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="wrap section" id="mapa-complejos">
+
+            <div class="section-head">
+                <div>
+                    <div class="kicker">Encontrá tu lugar</div>
+                    <h2>La cancha ideal.<br>En un solo lugar.</h2>
+                </div>
+
+                <p class="section-desc">
+                    Buscá por ciudad, nombre o modalidad. Compará complejos,
+                    consultá sus canchas y descubrí las opciones en el mapa.
+                </p>
+            </div>
+
+            <div class="card map-card">
+
+                <div class="search-panel map-filter-row">
+
+                    <div class="field">
+                        <label for="homeMapSearch">¿Dónde querés jugar?</label>
+                        <input id="homeMapSearch" type="search" placeholder="Ciudad, barrio, complejo o dirección…"
+                            autocomplete="off">
+                    </div>
+
+                    <div class="field">
+                        <label for="homeMapType">Tipo de cancha</label>
+                        <select id="homeMapType">
+                            <option value="">Todas las modalidades</option>
+                            <option value="Fútbol 5">Fútbol 5</option>
+                            <option value="Fútbol 7">Fútbol 7</option>
+                            <option value="Fútbol 8">Fútbol 8</option>
+                            <option value="Fútbol 11">Fútbol 11</option>
+                            <option value="Futsal">Futsal</option>
+                            <option value="Indoor">Indoor</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="homeMapSort">Ordenar resultados</label>
+                        <select id="homeMapSort">
+                            <option value="name">Nombre del complejo</option>
+                            <option value="price">Precio más bajo</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="map-layout">
+                    <div>
+                        <div id="homeMap" class="map-canvas" aria-label="Mapa de complejos CanchaX"></div>
+                        <p class="map-help" id="homeMapStatus">Cargando complejos publicados…</p>
+                    </div>
+                    <div id="homeMapResults" class="map-list">
+                        <div class="empty">Cargando complejos…</div>
+                    </div>
+                </div>
+                <section id="homeComplexDetail" class="home-complex-detail" aria-live="polite" hidden></section>
+            </div>
+        </section>
+        <section class="wrap section" id="beneficios">
+            <div class="section-head">
+                <div>
+                    <div class="kicker">Una mejor forma de jugar</div>
+                    <h2>Menos vueltas.<br>Más fútbol.</h2>
+                </div>
+                <p class="section-desc">Una experiencia simple para quienes reservan y herramientas prácticas para
+                    quienes administran.</p>
+            </div>
+            <div class="features">
+                <article class="feature">
+                    <div class="feature-icon">⌕</div>
+                    <h3>Encontrá y compará</h3>
+                    <p>Explorá complejos registrados, revisá sus canchas y encontrá el horario que te sirve.</p>
+                </article>
+                <article class="feature">
+                    <div class="feature-icon">◷</div>
+                    <h3>Reservas organizadas</h3>
+                    <p>Consultá disponibilidad y gestioná tus turnos sin depender de cadenas interminables de mensajes.
+                    </p>
+                </article>
+                <article class="feature">
+                    <div class="feature-icon">↗</div>
+                    <h3>Tu complejo en control</h3>
+                    <p>Organizá horarios, administrá reservas y mantené la agenda de tus canchas más ordenada.</p>
+                </article>
+            </div>
+        </section>
+        <section class="wrap section" id="como-funciona">
+            <div class="section-head">
+                <div>
+                    <div class="kicker">Así de simple</div>
+                    <h2>Del “¿quién juega?”<br>al partido confirmado.</h2>
+                </div>
+            </div>
+            <div class="steps">
+                <article class="step">
+                    <div class="step-number">01 / EXPLORÁ</div>
+                    <h3>Elegí dónde jugar</h3>
+                    <p>Buscá complejos por ubicación y descubrí las opciones disponibles.</p>
+                </article>
+                <article class="step">
+                    <div class="step-number">02 / RESERVÁ</div>
+                    <h3>Encontrá tu horario</h3>
+                    <p>Seleccioná la cancha, el día y el turno que mejor se adapten al equipo.</p>
+                </article>
+                <article class="step">
+                    <div class="step-number">03 / A JUGAR</div>
+                    <h3>Prepará el equipo</h3>
+                    <p>Revisá los detalles de tu reserva y concentráte en disfrutar el partido.</p>
+                </article>
+            </div>
+        </section>
+        <section class="wrap cta" id="complejos">
+            <div>
+                <div class="kicker">¿Administrás un complejo?</div>
+                <h2>Tu cancha llena.<br>Tu agenda bajo control.</h2>
+                <p>Sumá tu complejo y empezá a organizar tus turnos desde un solo lugar.</p>
+            </div><a class="btn btn-primary" href="crear-cuenta.html?tipo=propietario">Registrar mi complejo
+                <span>↗</span></a>
+        </section>
+    </main>
+    <footer class="wrap footer">   <a class="brand" href="#inicio" aria-label="CanchaX inicio">
+    <img src="/512.png" alt="" class="brand-logo">
+    cancha<span>X</span>
+</a>   <span>© 2026 CanchaX · Hecho para que el fútbol no
+            pare.</span>
+        <div class="footer-links"><a href="#como-funciona">Cómo funciona</a><a href="#complejos">Para complejos</a><a
+                href="iniciar-sesion.html">Ingresar</a></div>
+    </footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+        const menuBtn = document.getElementById('menuBtn'), nav = document.getElementById('navlinks'); menuBtn.addEventListener('click', () => { const open = nav.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.textContent = open ? '×' : '☰' }); nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = '☰' }));
+        const toast = document.getElementById('toast'); let toastTimer; function notify(message) { toast.textContent = message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 3000) }
+
+        
+    </script>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+    <script type="module" src="mapa-publico.js">
+    </script>
+</body>
+
+</html>

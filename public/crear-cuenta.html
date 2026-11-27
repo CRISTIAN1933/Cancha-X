@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#10130d">
+    <title>Crear cuenta | CanchaX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Icono de la pestaña del navegador -->
+<link rel="icon" type="image/png" sizes="192x192" href="/192.png">
+
+<!-- Icono para dispositivos Apple -->
+<link rel="apple-touch-icon" sizes="192x192" href="/192.png">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d100c;
+            --panel: #151a13;
+            --line: #2b3325;
+            --muted: #a1aa98;
+            --lime: #c7ff43;
+            --lime2: #a7e928;
+            --white: #f5f7ef;
+            --danger: #ff7777
+        }
+ .brand-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+}
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 12% 18%, #25341a 0, transparent 35%), radial-gradient(ellipse at 95% 90%, #1d2917 0, transparent 35%), var(--bg);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            flex-direction: column
+        }
+
+        .top {
+            height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 clamp(20px, 6vw, 90px);
+            border-bottom: 1px solid #ffffff0c
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--white);
+            font-family: 'Space Grotesk';
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -1px
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--lime);
+            display: grid;
+            place-items: center;
+            color: #12160d;
+            font-size: 20px;
+            box-shadow: 0 0 28px #c7ff4330
+        }
+
+        .top-right {
+            font-size: 14px;
+            color: var(--muted)
+        }
+
+        a {
+            color: var(--lime);
+            text-decoration: none;
+            font-weight: 700
+        }
+
+        .top-right a {
+            margin-left: 8px
+        }
+
+        .layout {
+            width: min(1120px, 100%);
+            margin: auto;
+            padding: 46px 24px 56px;
+            display: grid;
+            grid-template-columns: 1fr 0.9fr;
+            gap: clamp(35px, 7vw, 100px);
+            align-items: center;
+            flex: 1
+        }
+
+        .pitch {
+            position: relative;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--lime);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            background: var(--lime);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--lime)
+        }
+
+        h1 {
+            font-family: 'Space Grotesk';
+            font-size: clamp(42px, 5.2vw, 68px);
+            line-height: .99;
+            letter-spacing: -3px;
+            margin: 22px 0 20px;
+            max-width: 580px
+        }
+
+        h1 span {
+            color: var(--lime)
+        }
+
+        .pitch p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--muted);
+            max-width: 420px
+        }
+
+        .field-art {
+            position: relative;
+            margin-top: 34px;
+            height: 150px;
+            max-width: 480px;
+            border: 1px solid #c7ff4330;
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #c7ff430b, #c7ff4303)
+        }
+
+        .field-art:before {
+            content: '';
+            position: absolute;
+            inset: 15px;
+            border: 1px solid #c7ff4350;
+            border-radius: 10px
+        }
+
+        .field-art:after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 15px;
+            bottom: 15px;
+            border-left: 1px solid #c7ff4350
+        }
+
+        .center-circle {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 65px;
+            height: 65px;
+            border: 1px solid #c7ff4350;
+            border-radius: 50%;
+            transform: translate(-50%, -50%)
+        }
+
+        .field-glow {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            background: #c7ff4315;
+            filter: blur(45px);
+            left: 35%;
+            top: 0
+        }
+
+        .stat {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: #c7ff431a;
+            border: 1px solid #c7ff4345;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: var(--lime);
+            font-size: 20px
+        }
+
+        .stat strong {
+            display: block;
+            font-family: 'Space Grotesk';
+            font-size: 15px
+        }
+
+        .stat small {
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .card {
+            background: linear-gradient(145deg, #1a2017f5, #11150ff5);
+            border: 1px solid #ffffff13;
+            border-radius: 24px;
+            padding: clamp(24px, 3.3vw, 38px);
+            box-shadow: 0 28px 90px #0005
+        }
+
+        .card-head {
+            margin-bottom: 26px
+        }
+
+        .card-head .eyebrow {
+            font-size: 10px
+        }
+
+        h2 {
+            font-family: 'Space Grotesk';
+            font-size: 30px;
+            letter-spacing: -1px;
+            margin: 13px 0 8px
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px
+        }
+
+        .field.full {
+            grid-column: 1/-1
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #dce2d5
+        }
+
+        .input-wrap {
+            position: relative
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 48px;
+            border: 1px solid #343d2e;
+            border-radius: 11px;
+            background: #0e120c;
+            color: var(--white);
+            padding: 0 14px;
+            font: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: .2s
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--lime);
+            box-shadow: 0 0 0 3px #c7ff4312
+        }
+
+        .field input::placeholder {
+            color: #697262
+        }
+
+        .field select {
+            appearance: auto
+        }
+
+        .field select.selected-owner {
+            font-weight: 800;
+            border-color: #c7ff43
+        }
+
+        .type-note {
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #c7ff4312;
+            border: 1px solid #c7ff434d;
+            color: #d9ffa0;
+            font-size: 13px;
+            line-height: 1.5
+        }
+
+        .type-note[hidden] {
+            display: none
+        }
+
+        .hint {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.5
+        }
+
+        .check {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.55;
+            margin: 3px 0 19px
+        }
+
+        .check input {
+            accent-color: var(--lime);
+            margin-top: 3px;
+            cursor: pointer
+        }
+
+        .check a {
+            color: var(--lime)
+        }
+
+        .terms-dialog:not([open]) {
+            display: none;
+        }
+
+        .terms-dialog[open] {
+            display: flex;
+            flex-direction: column;
+            width: min(680px, calc(100% - 32px));
+            max-width: none;
+            max-height: min(82vh, 760px);
+            max-height: min(82dvh, 760px);
+            padding: 0;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--panel);
+            color: var(--white);
+            box-shadow: 0 24px 80px #000b;
+            overflow: hidden;
+        }
+
+        .terms-dialog::backdrop {
+            background: #000b;
+            backdrop-filter: blur(4px)
+        }
+
+        .terms-header,
+        .terms-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 22px
+        }
+
+        .terms-header {
+            flex: 0 0 auto;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .terms-header h2 {
+            margin: 0;
+            font-size: 21px
+        }
+
+        .terms-close {
+            width: 36px;
+            height: 36px;
+            flex: 0 0 auto;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: transparent;
+            color: var(--white);
+            font: inherit;
+            font-size: 22px;
+            cursor: pointer
+        }
+
+        .terms-close:hover {
+            border-color: var(--lime);
+            color: var(--lime)
+        }
+
+        .terms-content {
+            min-height: 0;
+            flex: 1 1 auto;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 8px 24px 22px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.65
+        }
+
+        .terms-content h3 {
+            margin: 18px 0 6px;
+            color: var(--white);
+            font-size: 16px
+        }
+
+        .terms-content p,
+        .terms-content ul {
+            margin: 6px 0 12px
+        }
+
+        .terms-content ul {
+            padding-left: 22px
+        }
+
+        .terms-footer {
+            flex: 0 0 auto;
+            align-items: center;
+            border-top: 1px solid var(--line);
+            background: var(--panel)
+        }
+
+        .terms-scroll-hint {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.4
+        }
+
+        .terms-accept {
+            min-height: 44px;
+            padding: 0 16px;
+            flex: 0 0 auto;
+            border: 0;
+            border-radius: 10px;
+            background: var(--lime);
+            color: #14190d;
+            font: 700 13px 'DM Sans';
+            cursor: pointer
+        }
+
+        .terms-accept:disabled {
+            opacity: .5;
+            cursor: not-allowed
+        }
+
+        .primary {
+            width: 100%;
+            height: 51px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--lime);
+            color: #14190d;
+            font: 700 14px 'DM Sans';
+            cursor: pointer;
+            transition: transform .18s, background .18s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px
+        }
+
+        .primary:hover {
+            background: #d5ff73;
+            transform: translateY(-1px)
+        }
+
+        .primary:disabled {
+            opacity: .65;
+            cursor: wait;
+            transform: none
+        }
+
+        .message {
+            display: none;
+            border-radius: 10px;
+            padding: 12px 13px;
+            margin: 0 0 16px;
+            font-size: 13px;
+            line-height: 1.5
+        }
+
+        .message.show {
+            display: block
+        }
+
+        .message.error {
+            background: #ff777714;
+            border: 1px solid #ff77774d;
+            color: #ffaaaa
+        }
+
+        .message.success {
+            background: #c7ff4312;
+            border: 1px solid #c7ff434d;
+            color: #d9ffa0
+        }
+
+        .footnote {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin: 19px 0 0
+        }
+
+        .footnote a {
+            margin-left: 4px
+        }
+
+        .resend {
+            border: 0;
+            padding: 0;
+            background: none;
+            color: var(--lime);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .resend:disabled {
+            opacity: .65;
+            cursor: wait
+        }
+
+        .secure {
+            text-align: center;
+            margin-top: 22px;
+            color: #737d6b;
+            font-size: 11px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px
+        }
+
+        .secure span {
+            color: var(--lime)
+        }
+
+        footer {
+            padding: 18px 24px;
+            text-align: center;
+            color: #687160;
+            font-size: 11px;
+            border-top: 1px solid #ffffff0b
+        }
+
+        @media(max-width:850px) {
+            .layout {
+                grid-template-columns: 1fr;
+                max-width: 560px;
+                padding-top: 32px;
+                gap: 28px
+            }
+
+            .pitch {
+                min-height: 0;
+                text-align: center;
+                align-items: center
+            }
+
+            .pitch h1 {
+                font-size: 48px
+            }
+
+            .pitch p {
+                margin: 0 auto
+            }
+
+            .field-art {
+                width: 100%;
+                margin-top: 25px;
+                height: 115px
+            }
+
+            .stat {
+                bottom: 16px;
+                left: 18px
+            }
+
+            .top {
+                height: 70px;
+                padding: 0 22px
+            }
+
+            .layout {
+                padding-bottom: 36px
+            }
+        }
+
+        @media(max-width:480px) {
+            .top-right {
+                font-size: 12px
+            }
+
+            .brand {
+                font-size: 21px
+            }
+
+            .brand-mark {
+                width: 31px;
+                height: 31px
+            }
+
+            .layout {
+                padding: 24px 15px 28px;
+                gap: 25px
+            }
+
+            .pitch h1 {
+                font-size: 42px;
+                letter-spacing: -2px
+            }
+
+            .pitch p {
+                font-size: 14px
+            }
+
+            .field-art {
+                height: 90px
+            }
+
+            .card {
+                padding: 23px 18px;
+                border-radius: 19px
+            }
+
+            h2 {
+                font-size: 27px
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0
+            }
+
+            .field.full {
+                grid-column: auto
+            }
+
+            .top {
+                padding: 0 16px
+            }
+
+            .terms-header,
+            .terms-footer {
+                padding: 14px 16px
+            }
+
+            .terms-content {
+                padding: 6px 17px 18px;
+                font-size: 13px
+            }
+
+            .terms-footer {
+                align-items: flex-start;
+                flex-direction: column
+            }
+
+            .terms-accept {
+                width: 100%
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="top"><a class="brand" href="index.html" aria-label="CanchaX inicio">
+    <img src="/512.png" alt="" class="brand-logo">
+    cancha<span style="color:var(--lime);margin-left:-10px">X</span>
+</a>
+        <div class="top-right">¿Ya tenés cuenta?<a href="iniciar-sesion.html">Iniciar sesión ↗</a></div>
+    </header>
+    <main class="layout">
+        <section class="pitch">
+            <div class="eyebrow"><span class="dot"></span> Tu próximo partido empieza acá</div>
+            <h1>El juego cambia.<br><span>Tu cancha también.</span></h1>
+            <p>Encontrá tu lugar en la cancha, reservá en minutos y organizá cada partido sin vueltas.</p>
+            <div class="field-art">
+                <div class="field-glow"></div>
+                <div class="center-circle"></div>
+                <div class="stat">
+                    <div class="stat-icon">↗</div>
+                    <div><strong>Todo tu fútbol, en un solo lugar</strong><small>Reservas simples. Más tiempo para
+                            jugar.</small></div>
+                </div>
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-head">
+                <div class="eyebrow">CREÁ TU PERFIL</div>
+                <h2>Sumate a CanchaX</h2>
+                <p class="sub">Creá tu cuenta y confirmá tu correo para empezar a organizar tu próximo partido.</p>
+            </div>
+            <div id="message" class="message" role="status" aria-live="polite"></div>
+            <form id="signup-form">
+                <div class="form-grid">
+                    <div class="field full"><label for="fullName">Nombre y apellido</label><input id="fullName"
+                            name="fullName" autocomplete="name" placeholder="Ej. Juan Pérez" required maxlength="80">
+                    </div>
+                    <div class="field full"><label for="email">Correo electrónico</label><input id="email" name="email"
+                            type="email" autocomplete="email" placeholder="vos@correo.com" required></div>
+                    <div class="field"><label for="password">Contraseña</label><input id="password" name="password"
+                            type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" minlength="8"
+                            required></div>
+                    <div class="field"><label for="confirmPassword">Repetir contraseña</label><input
+                            id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password"
+                            placeholder="Repetí tu contraseña" minlength="8" required></div>
+                    <div class="field full"><label for="accountType">¿Cómo vas a usar CanchaX?</label><select
+                            id="accountType" name="accountType" required>
+                            <option value="jugador">Quiero reservar canchas</option>
+                            <option value="propietario">Tengo un complejo deportivo</option>
+                        </select><span class="hint">Podés usar la plataforma como jugador o registrar tu complejo como
+                            propietario.</span><div class="type-note" id="type-note" role="status" hidden></div></div>
+                </div><label class="check"><input id="terms" type="checkbox" required aria-haspopup="dialog"><span>Leí y acepto los <strong>términos de uso</strong> y la <strong>política de privacidad</strong>.</span></label><button class="primary" id="submit-btn"
+                    type="submit">Crear mi cuenta <span>↗</span></button>
+            </form>
+            <p class="footnote">¿Ya sos parte de CanchaX? <a href="iniciar-sesion.html">Iniciá sesión</a></p>
+            <div class="secure"><span>⌑</span> Tus datos se transmiten de forma segura</div>
+        </section>
+    </main>
+    <footer>© 2026 CanchaX · Hecho para que el fútbol sea más simple.</footer>
+    <dialog class="terms-dialog" id="terms-dialog" aria-labelledby="terms-title">
+        <div class="terms-header">
+            <h2 id="terms-title">Términos y privacidad</h2>
+            <button class="terms-close" id="terms-close" type="button" aria-label="Cerrar">×</button>
+        </div>
+        <div class="terms-content" id="terms-content" tabindex="0" aria-label="Términos de uso y política de privacidad">
+            <p>Leé esta información antes de crear tu cuenta. Al aceptar, confirmás que la entendiste y que estás de acuerdo con estas condiciones.</p>
+
+            <h3>Términos de uso</h3>
+            <ul>
+                <li>Proporcioná datos correctos y mantené segura tu contraseña. La cuenta es personal y sos responsable de su uso.</li>
+                <li>Usá CanchaX de forma lícita y respetuosa. No publiques información falsa, no intentes acceder a cuentas o datos ajenos ni interfieras con el servicio.</li>
+                <li>Las reservas son solicitudes sujetas a disponibilidad y a la gestión del propietario. Revisá el estado de cada reserva en la plataforma y acordá directamente cualquier detalle adicional.</li>
+                <li>Las reservas de cualquier estado se eliminan automáticamente a partir de 7 días después de finalizar el turno, junto con sus mensajes y comprobantes. La limpieza se ejecuta periódicamente y es irreversible.</li>
+                <li>Los propietarios son responsables de la información de sus complejos, canchas, precios y horarios, y de gestionar las reservas. Elegir el tipo de cuenta “propietario” no verifica la titularidad del complejo.</li>
+                <li>CanchaX actualmente no procesa pagos ni ofrece notificaciones automáticas. La plataforma puede cambiar o tener interrupciones.</li>
+            </ul>
+
+            <h3>Política de privacidad</h3>
+            <p>Para crear y operar tu cuenta, CanchaX utiliza tu nombre, correo electrónico, tipo de cuenta y el identificador de Firebase. El teléfono es opcional. Al usar la plataforma también se guardan los datos que cargues, como complejos, canchas, equipos, reservas y mensajes.</p>
+            <ul>
+                <li>Firebase Authentication gestiona el acceso y la identidad. Supabase guarda los datos del perfil y de la aplicación; el UID de Firebase vincula esos datos con tu cuenta.</li>
+                <li>Los datos de contacto que ingreses al reservar se guardan junto a la reserva y pueden ser vistos por el jugador y el propietario involucrados. Los complejos y las canchas publicados pueden mostrarse públicamente.</li>
+                <li>Los mensajes de una reserva son visibles para sus participantes. No compartas en ellos información que no quieras comunicarles.</li>
+                <li>CanchaX usa estos datos para brindar las funciones de la plataforma, gestionar reservas y proteger el servicio. No ingreses datos sensibles o innecesarios.</li>
+                <li>Se aplican controles de acceso para proteger la información, aunque ningún servicio en Internet puede garantizar seguridad absoluta.</li>
+                <li>Eliminar tu cuenta de Firebase no elimina automáticamente los datos almacenados en Supabase. Actualmente la plataforma no ofrece eliminación automática de la cuenta y sus datos.</li>
+            </ul>
+            <p>Si estos términos o el tratamiento de datos cambian, revisá la información que se muestre en la plataforma antes de seguir utilizándola.</p>
+        </div>
+        <div class="terms-footer">
+            <p class="terms-scroll-hint" id="terms-scroll-hint" aria-live="polite">Desplazate hasta el final para habilitar la aceptación.</p>
+            <button class="terms-accept" id="terms-accept" type="button" disabled>Aceptar y continuar</button>
+        </div>
+    </dialog>
+    <script type="module">
+        import { supabase, supabaseConfigured } from './supabase-config.js';
+        import { firebaseAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile, sendEmailVerification, refreshEmailVerification } from './firebase-config.js';
+        const form = document.querySelector('#signup-form'), btn = document.querySelector('#submit-btn'), message = document.querySelector('#message');
+        const terms = document.querySelector('#terms');
+        const termsDialog = document.querySelector('#terms-dialog');
+        const termsContent = document.querySelector('#terms-content');
+        const termsAccept = document.querySelector('#terms-accept');
+        const termsScrollHint = document.querySelector('#terms-scroll-hint');
+        let termsAccepted = false;
+        const accountTypeSelect = document.querySelector('#accountType');
+        const typeNote = document.querySelector('#type-note');
+        function updateTypeNote() {
+            const owner = accountTypeSelect.value === 'propietario';
+            accountTypeSelect.classList.toggle('selected-owner', owner);
+            typeNote.hidden = !owner;
+            typeNote.innerHTML = owner ? '<strong>Usted seleccionó esta opción:</strong> Tengo un complejo deportivo. Se creará una cuenta de propietario, no de jugador.' : '';
+        }
+        if (new URLSearchParams(location.search).get('tipo') === 'propietario') accountTypeSelect.value = 'propietario';
+        accountTypeSelect.addEventListener('change', updateTypeNote);
+        updateTypeNote();
+        function showMessage(text, type = 'error') { message.textContent = text; message.className = `message show ${type}`; }
+        function updateTermsScrollState() {
+            const reachedBottom = termsContent.scrollTop + termsContent.clientHeight >= termsContent.scrollHeight - 8;
+            termsAccept.disabled = !reachedBottom;
+            termsScrollHint.textContent = reachedBottom
+                ? 'Llegaste al final. Ya podés aceptar.'
+                : 'Desplazate hasta el final para habilitar la aceptación.';
+        }
+        function openTermsDialog() {
+            termsContent.scrollTop = 0;
+            termsDialog.showModal();
+            updateTermsScrollState();
+            termsContent.focus();
+        }
+        terms.addEventListener('click', (event) => {
+            if (!termsAccepted) {
+                event.preventDefault();
+                openTermsDialog();
+            }
+        });
+        terms.addEventListener('change', () => { termsAccepted = terms.checked; });
+        termsContent.addEventListener('scroll', updateTermsScrollState, { passive: true });
+        document.querySelector('#terms-close').addEventListener('click', () => termsDialog.close());
+        termsDialog.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                termsDialog.close();
+            }
+        });
+        termsAccept.addEventListener('click', () => {
+            if (termsAccept.disabled) return;
+            termsAccepted = true;
+            terms.checked = true;
+            termsDialog.close();
+            terms.focus();
+        });
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); message.className = 'message'; if (!supabaseConfigured) { showMessage('Configurá Supabase en supabase-config.js antes de crear una cuenta.'); return; }
+            const fullName = document.querySelector('#fullName').value.trim(), email = document.querySelector('#email').value.trim(), password = document.querySelector('#password').value, confirmPassword = document.querySelector('#confirmPassword').value, accountType = document.querySelector('#accountType').value;
+            if (password.length < 8) { showMessage('La contraseña debe tener al menos 8 caracteres.'); return; } if (password !== confirmPassword) { showMessage('Las contraseñas no coinciden.'); return; } if (!document.querySelector('#terms').checked) { showMessage('Tenés que aceptar los términos para continuar.'); return; }
+            btn.disabled = true; btn.textContent = 'Creando cuenta…';
+            let profileReady = false, verificationSent = false, checkingVerification = false;
+            try {
+                let credential, alreadyRegistered = false;
+                try {
+                    credential = await createUserWithEmailAndPassword(firebaseAuth, email, password);
+                } catch (error) {
+                    alreadyRegistered = error.code === 'auth/email-already-in-use';
+                    if (error.code !== 'auth/email-already-in-use') throw error;
+                    credential = await signInWithEmailAndPassword(firebaseAuth, email, password);
+                }
+                const user = credential.user;
+                checkingVerification = true;
+                const emailVerified = await refreshEmailVerification(user);
+                checkingVerification = false;
+                if (!emailVerified) {
+                    if (!alreadyRegistered) await updateProfile(user, { displayName: fullName });
+                    const { error } = await supabase.from('profiles').insert({ id: user.uid, full_name: fullName, account_type: accountType });
+                    if (error && error.code !== '23505') throw error;
+                    profileReady = true;
+                    await sendEmailVerification(user);
+                    verificationSent = true;
+                    await signOut(firebaseAuth);
+                    document.querySelector('#password').value = '';
+                    document.querySelector('#confirmPassword').value = '';
+                    showMessage('Te enviamos un correo de confirmación. Revisá tu bandeja de entrada y spam, abrí el enlace y después iniciá sesión.', 'success');
+                    return;
+                }
+                const { data: existingProfile, error: readError } = await supabase.from('profiles').select('account_type').eq('id', user.uid).maybeSingle();
+                if (readError) throw readError;
+                if (!existingProfile) {
+                    await updateProfile(user, { displayName: fullName });
+                    const { error } = await supabase.from('profiles').insert({ id: user.uid, full_name: fullName, account_type: accountType });
+                    if (error) throw error;
+                }
+                const type = existingProfile ? existingProfile.account_type : accountType;
+                if (!['jugador', 'propietario'].includes(type)) throw new Error('El perfil no tiene un tipo de cuenta válido.');
+                if (alreadyRegistered || existingProfile) {
+                    const labels = { jugador: 'jugador (reservador de canchas)', propietario: 'propietario de complejo' };
+                    if (type !== accountType) {
+                        await signOut(firebaseAuth);
+                        showMessage('Ese correo ya está registrado y usted inició sesión con él: es una cuenta de tipo ' + labels[type] + '. No se puede crear otra cuenta de tipo ' + labels[accountType] + ' con el mismo correo. Iniciá sesión o usá otro correo.');
+                        return;
+                    }
+                    showMessage('Ese correo ya estaba registrado como ' + labels[type] + '. Iniciaste sesión, te redirigimos…', 'success');
+                    await new Promise((resolve) => setTimeout(resolve, 1800));
+                }
+                location.replace(type === 'propietario' ? 'panel-propietario.html' : 'panel-jugador.html');
+            } catch (err) {
+                const accountCreated = !!firebaseAuth.currentUser;
+                const detail = (err.message || '').includes('No suitable key or wrong key type')
+                    ? 'Supabase no pudo validar la firma del token de Firebase. Revisá que la integración Third-Party Auth de Firebase esté activa para el proyecto cancha-x (No suitable key or wrong key type)'
+                    : err.message || 'error desconocido';
+                const failure = err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password'
+                    ? 'Ese correo ya tiene una cuenta o la contraseña no es correcta.'
+                    : verificationSent
+                        ? 'Enviamos el correo, pero no se pudo cerrar la sesión: ' + detail
+                        : profileReady
+                            ? 'La cuenta y el perfil existen, pero no se pudo enviar el correo de confirmación: ' + detail + '. Desde iniciar sesión podés solicitar otro.'
+                            : checkingVerification
+                                ? 'La cuenta existe en Firebase, pero no se pudo comprobar el estado del correo: ' + detail + '. Repetí el registro con el mismo correo y contraseña.'
+                            : accountCreated
+                                ? 'La cuenta existe en Firebase, pero no se pudo completar el perfil en Supabase: ' + detail + '. Revisá la integración y la migración y repetí el registro con el mismo correo y contraseña.'
+                                : err.message || 'No se pudo crear la cuenta. Intentá nuevamente.';
+                if (firebaseAuth.currentUser) {
+                    try { await signOut(firebaseAuth); } catch (signOutError) { showMessage(failure + ' No se pudo cerrar la sesión: ' + signOutError.message); return; }
+                }
+                showMessage(failure);
+            } finally { btn.disabled = false; btn.innerHTML = 'Crear mi cuenta <span>↗</span>'; }
+        });
+    </script>
+</body>
+
+</html>
